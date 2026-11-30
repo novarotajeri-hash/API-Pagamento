@@ -23,7 +23,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="/img/hero.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TravelAgency", "name": "Passeio em Jeri", "legalName": "Nova Rota Jeri Ltda - ME", "url": "https://www.passeioemjeri.com.br/", "image": "https://www.passeioemjeri.com.br/img/hero.jpg", "telephone": "+55 88 98852-6911", "email": "novarotajeri@gmail.com", "priceRange": "R$89 - R$1.499", "address": {"@type": "PostalAddress", "addressLocality": "Jijoca de Jericoacoara", "addressRegion": "CE", "addressCountry": "BR"}, "areaServed": "Jericoacoara, Ceará, Brasil", "availableLanguage": ["Portuguese", "English", "Spanish", "French"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TravelAgency", "name": "Passeio em Jeri", "legalName": "Nova Rota Jeri Ltda - ME", "url": "https://www.passeioemjeri.com.br/", "image": "https://www.passeioemjeri.com.br/img/hero.jpg", "telephone": "+55 88 98852-6911", "email": "novarotajeri@gmail.com", "priceRange": "R$89 - R$1.499", "address": {"@type": "PostalAddress", "addressLocality": "Jijoca de Jericoacoara", "addressRegion": "CE", "addressCountry": "BR"}, "areaServed": "Praia do Preá e região, Ceará, Brasil", "availableLanguage": ["Portuguese", "English", "Spanish", "French"]}</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF8C42%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23F25C05%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%230D0A07%22/%3E%3Cg%20transform%3D%22translate%288%2C2%29%20scale%280.8%29%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2242%22%20r%3D%2213%22%20fill%3D%22url%28%23g%29%22/%3E%3Cline%20x1%3D%2260%22%20y1%3D%2226%22%20x2%3D%2260%22%20y2%3D%2278%22%20stroke%3D%22%23FDF0DC%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M60%2C28%20L60%2C72%20L86%2C72%20Z%22%20fill%3D%22%23FDF0DC%22/%3E%3Cpath%20d%3D%22M34%2C80%20Q60%2C86%2086%2C80%20L83%2C85%20Q60%2C90%2037%2C85%20Z%22%20fill%3D%22%239c7a55%22/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -1148,6 +1148,30 @@
   .footer-links a:hover { color: var(--laranja-claro); }
   @media (max-width: 430px) { .nav-links a[onclick*="'transfer'"], .nav-links a[onclick*="'faq'"] { display: none; } }
   .tab-dia { border-color: rgba(242,92,5,0.6); }
+  .dia-sec { padding-bottom: 2rem; }
+  .dia-mais { text-align: center; margin-top: 1.4rem; }
+  .dia-mais a { color: var(--laranja-claro); font-weight: 700; text-decoration: none; font-size: 0.92rem; }
+  .hero-dia { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.2rem; padding: 0.6rem 1rem; border-radius: 999px;
+    background: rgba(242,92,5,0.16); border: 1px solid rgba(242,92,5,0.55); color: var(--areia); font-size: 0.88rem; text-decoration: none; cursor: pointer; max-width: 100%; }
+  .hero-dia > span { background: var(--laranja); color: #fff; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.06em; padding: 0.15rem 0.5rem; border-radius: 999px; text-transform: uppercase; }
+  .hero-dia b { font-weight: 500; }
+  .nav-links a.nav-dia { color: var(--laranja-claro); }
+  @media (max-width: 600px) {
+    .dia-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.7rem; margin: 0 -1.25rem; padding: 0 1.25rem 0.4rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .dia-grid::-webkit-scrollbar { display: none; }
+    .dia-grid .card { flex: 0 0 82%; scroll-snap-align: center; min-height: 250px !important; }
+    .hero-dia { font-size: 0.8rem; border-radius: 14px; }
+  }
+  @media (max-width: 430px) { .nav-links a.nav-cta { display: none; } }
+  .dia-grid .tag { background: rgba(13,10,7,0.72); color: var(--areia); font-size: 0.72rem; padding: 0.25rem 0.55rem; }
+  .tag.tag-dest, .dia-grid .tag.tag-dest { color: #FFB37A; border-color: rgba(242,92,5,0.6); font-weight: 700; }
+  .kite-sec { padding-top: 1rem; }
+  @media (max-width: 600px) {
+    .kite-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.7rem; margin: 0 -1.25rem; padding: 0 1.25rem 0.4rem; scrollbar-width: none; }
+    .kite-grid::-webkit-scrollbar { display: none; }
+    .kite-grid .card { flex: 0 0 82%; scroll-snap-align: center; min-height: 250px !important; }
+  }
+  .kite-grid .tag { background: rgba(13,10,7,0.72); color: var(--areia); font-size: 0.72rem; padding: 0.25rem 0.55rem; }
 </style>
 </head>
 <body>
@@ -1176,6 +1200,7 @@
   </div>
   <div class="nav-links">
     <a role="button" tabindex="0" style="cursor:pointer" onclick="irPara('passeios')">Passeios</a>
+    <a role="button" tabindex="0" class="nav-dia" style="cursor:pointer" onclick="irPara('passe-o-dia')">Passe o dia</a>
     <a role="button" tabindex="0" style="cursor:pointer" onclick="irPara('transfer')">Transfer</a>
     <a role="button" tabindex="0" style="cursor:pointer" onclick="irPara('faq')">Dúvidas</a>
     <a role="button" tabindex="0" class="nav-extra" style="cursor:pointer" onclick="irPara('sobre')">Sobre</a>
@@ -1199,6 +1224,7 @@
       <a role="button" tabindex="0" class="btn-primary" style="cursor:pointer" onclick="irPara('passeios')">Ver passeios →</a>
       <a role="button" tabindex="0" class="btn-secondary" style="cursor:pointer" onclick="irPara('como-funciona')">Como funciona</a>
     </div>
+    <a role="button" tabindex="0" class="hero-dia" onclick="irPara('passe-o-dia')"><span>☀️ Novo</span> <b><span id="hero-dia-txt">Passe o dia no Alchymist, Buraco Azul, Lagoa Azul e mais</span> →</b></a>
     <div class="hero-stats">
       <div>
         <div class="stat-num">100%</div>
@@ -1298,6 +1324,26 @@
 </section>
 
 <!-- PASSEIOS -->
+<section class="passeios dia-sec" id="passe-o-dia">
+  <div class="passeios-header">
+    <div class="section-label" id="dia-label">☀️ Novidade</div>
+    <h2 class="section-title" id="dia-titulo">Passe o dia</h2>
+    <p class="section-sub" id="dia-sub">Escolha um lugar e aproveite o dia inteiro, sem roteiro. Buscamos você na pousada pela manhã e voltamos para buscar à tarde, a partir de R$89 por pessoa.</p>
+  </div>
+  <div class="cards-grid dia-grid" id="dia-container"></div>
+  <p class="dia-mais"><a id="dia-mais" href="/passeios/passe-o-dia/">Ver todas as opções e o que custa em cada lugar →</a></p>
+</section>
+
+<section class="passeios kite-sec" id="kitesurf">
+  <div class="passeios-header">
+    <div class="section-label" id="kite-label">🪁 Kitesurf</div>
+    <h2 class="section-title" id="kite-titulo">Kitesurf no Preá</h2>
+    <p class="section-sub" id="kite-sub">Apoio 4x4 para o seu downwind pela costa e aulas com instrutores locais.</p>
+  </div>
+  <div class="cards-grid kite-grid" id="kite-container"></div>
+  <p class="dia-mais"><a id="kite-mais" href="/kitesurf/">Rotas, época do vento e aulas →</a></p>
+</section>
+
 <section class="passeios" id="passeios">
   <div class="passeios-header">
     <div class="section-label">Experiências</div>
@@ -1307,7 +1353,6 @@
 
   <div class="tabs">
     <button class="tab active" onclick="filtrar('todos', this)">Todos</button>
-    <button class="tab tab-dia" onclick="filtrar('dia', this)">☀️ Passe o dia</button>
     <button class="tab" onclick="filtrar('destaque', this)">⭐ Destaque</button>
     <button class="tab" onclick="filtrar('leste', this)">Leste</button>
     <button class="tab" onclick="filtrar('oeste', this)">Oeste</button>
@@ -1467,7 +1512,7 @@
     Jericoacoara, Ceará, Brasil<br><br>
     Todos os direitos reservados © 2026
   </p>
-  <div class="footer-links" role="navigation" aria-label="Passeios e transfers"><a href="/passeios/lado-leste/"><strong>Passeio Leste em Jericoacoara</strong></a><a href="/passeios/lado-oeste/"><strong>Passeio Oeste em Jericoacoara</strong></a><a href="/passeios/por-do-sol/"><strong>Pôr do Sol em Jericoacoara</strong></a><a href="/transfer/"><strong>Transfer para Jericoacoara</strong></a><a href="/guia/lagoa-do-paraiso/"><strong>Guia: Lagoa do Paraíso</strong></a><a href="/passeios/passeio-leste-compartilhado-jardineira/">Passeio Leste Compartilhado · Jardineira</a><a href="/passeios/passeio-leste-de-buggy/">Passeio Leste de Buggy</a><a href="/passeios/passeio-leste-de-quadriciclo/">Passeio Leste de Quadriciclo</a><a href="/passeios/passeio-oeste-compartilhado-jardineira/">Passeio Oeste Compartilhado · Jardineira</a><a href="/passeios/passeio-oeste-de-buggy/">Passeio Oeste de Buggy</a><a href="/passeios/passeio-oeste-de-quadriciclo/">Passeio Oeste de Quadriciclo</a><a href="/passeios/passeio-do-por-do-sol-buggy/">Passeio do Pôr do Sol · Buggy</a><a href="/passeios/passeio-do-por-do-sol-quadriciclo/">Passeio do Pôr do Sol · Quadriciclo</a><a href="/passeios/passeio-privativo-oeste-jardineira/">Passeio Privativo Oeste · Jardineira</a><a href="/passeios/passeio-privativo-leste-jardineira/">Passeio Privativo Leste · Jardineira</a><a href="/passeios/passeio-extremo-leste-buggy-lagoa-azul/">Passeio Extremo Leste · Buggy</a><a href="/passeios/por-do-sol-de-canoa-no-guriu/">Pôr do Sol de Canoa no Guriú</a><a href="/passeios/passe-o-dia-no-alchymist-beach-club/">Passe o dia no Alchymist Beach Club</a><a href="/passeios/passe-o-dia-no-buraco-azul/">Passe o dia no Buraco Azul</a><a href="/passeios/passe-o-dia-na-lagoa-azul/">Passe o dia na Lagoa Azul</a><a href="/passeios/passe-o-dia-no-carauba-beach/">Passe o dia no Caraúba Beach</a><a href="/passeios/passe-o-dia-na-casa-b-b/">Passe o dia na Casa B&amp;B</a><a href="/passeios/passe-o-dia-na-nova-esperanca/">Passe o dia na Nova Esperança</a><a href="/passeios/passe-o-dia-no-ponto-raiz/">Passe o dia no Ponto Raiz</a><a href="/passeios/apoio-para-downwind-de-kitesurf/">Apoio para Downwind de Kitesurf</a><a href="/transfer/transfer-fortaleza-jericoacoara-privativo/">Transfer Fortaleza → Jericoacoara · Privativo</a><a href="/transfer/transfer-fortaleza-jericoacoara-compartilhado/">Transfer Fortaleza → Jericoacoara · Compartilhado</a><a href="/transfer/transfer-aeroporto-de-jericoacoara-vila-de-jeri-privativo/">Transfer Aeroporto de Jericoacoara → Vila de Jeri · Privativo</a><a href="/transfer/transfer-aeroporto-de-jericoacoara-vila-de-jeri-compartilhado/">Transfer Aeroporto de Jericoacoara → Vila de Jeri · Compartilhado</a><a href="/en/tours/east-tour-shared-open-truck/" hreflang="en">Tours in English</a><a href="/es/paseos/paseo-este-compartido-jardinera/" hreflang="es">Paseos en español</a><a href="/fr/circuits/circuit-est-partage-jardiniere/" hreflang="fr">Circuits en français</a></div>
+  <div class="footer-links" role="navigation" aria-label="Passeios e transfers"><a href="/passeios/passe-o-dia/"><strong>☀️ Passe o dia em Jericoacoara</strong></a><a href="/kitesurf/"><strong>🪁 Kitesurf no Preá e região</strong></a><a href="/passeios/lado-leste/"><strong>Passeio Leste em Jericoacoara</strong></a><a href="/passeios/lado-oeste/"><strong>Passeio Oeste em Jericoacoara</strong></a><a href="/passeios/por-do-sol/"><strong>Pôr do Sol em Jericoacoara</strong></a><a href="/transfer/"><strong>Transfer para Jericoacoara</strong></a><a href="/guia/lagoa-do-paraiso/"><strong>Guia: Lagoa do Paraíso</strong></a><a href="/passeios/passeio-leste-compartilhado-jardineira/">Passeio Leste Compartilhado · Jardineira</a><a href="/passeios/passeio-leste-de-buggy/">Passeio Leste de Buggy</a><a href="/passeios/passeio-leste-de-quadriciclo/">Passeio Leste de Quadriciclo</a><a href="/passeios/passeio-oeste-compartilhado-jardineira/">Passeio Oeste Compartilhado · Jardineira</a><a href="/passeios/passeio-oeste-de-buggy/">Passeio Oeste de Buggy</a><a href="/passeios/passeio-oeste-de-quadriciclo/">Passeio Oeste de Quadriciclo</a><a href="/passeios/passeio-do-por-do-sol-buggy/">Passeio do Pôr do Sol · Buggy</a><a href="/passeios/passeio-do-por-do-sol-quadriciclo/">Passeio do Pôr do Sol · Quadriciclo</a><a href="/passeios/passeio-privativo-oeste-jardineira/">Passeio Privativo Oeste · Jardineira</a><a href="/passeios/passeio-privativo-leste-jardineira/">Passeio Privativo Leste · Jardineira</a><a href="/passeios/passeio-extremo-leste-buggy-lagoa-azul/">Passeio Extremo Leste · Buggy</a><a href="/passeios/por-do-sol-de-canoa-no-guriu/">Pôr do Sol de Canoa no Guriú</a><a href="/passeios/passe-o-dia-no-alchymist-beach-club/">Passe o dia no Alchymist Beach Club</a><a href="/passeios/passe-o-dia-no-buraco-azul/">Passe o dia no Buraco Azul</a><a href="/passeios/passe-o-dia-na-lagoa-azul/">Passe o dia na Lagoa Azul</a><a href="/passeios/passe-o-dia-no-carauba-beach/">Passe o dia no Caraúba Beach</a><a href="/passeios/passe-o-dia-na-casa-b-b/">Passe o dia na Casa B&amp;B</a><a href="/passeios/passe-o-dia-na-nova-esperanca/">Passe o dia na Nova Esperança</a><a href="/passeios/passe-o-dia-no-ponto-raiz/">Passe o dia no Ponto Raiz</a><a href="/passeios/apoio-para-downwind-de-kitesurf/">Apoio para Downwind de Kitesurf</a><a href="/transfer/transfer-fortaleza-jericoacoara-privativo/">Transfer Fortaleza → Jericoacoara · Privativo</a><a href="/transfer/transfer-fortaleza-jericoacoara-compartilhado/">Transfer Fortaleza → Jericoacoara · Compartilhado</a><a href="/transfer/transfer-aeroporto-de-jericoacoara-vila-de-jeri-privativo/">Transfer Aeroporto de Jericoacoara → Vila de Jeri · Privativo</a><a href="/transfer/transfer-aeroporto-de-jericoacoara-vila-de-jeri-compartilhado/">Transfer Aeroporto de Jericoacoara → Vila de Jeri · Compartilhado</a><a href="/en/tours/east-tour-shared-open-truck/" hreflang="en">Tours in English</a><a href="/es/paseos/paseo-este-compartido-jardinera/" hreflang="es">Paseos en español</a><a href="/fr/circuits/circuit-est-partage-jardiniere/" hreflang="fr">Circuits en français</a></div>
 </footer>
 
 <!-- MODAL -->
@@ -1663,7 +1708,7 @@ const passeios = [
   { id:26, nome:"Passe o dia na Casa B&B", subtitulo:'', preco:89, regra:'Por pessoa', duracao:'6h30', icone:'🍽️', tipo:'dia', porPessoa:true, hasImgGuriu:true },
   { id:27, nome:"Passe o dia na Nova Esperança", subtitulo:'', preco:89, regra:'Por pessoa', duracao:'6h30', icone:'⛱️', tipo:'dia', porPessoa:true, hasImgGuriu:true },
   { id:28, nome:"Passe o dia no Ponto Raiz", subtitulo:'', preco:89, regra:'Por pessoa', duracao:'6h30', icone:'🌿', tipo:'dia', porPessoa:true, hasImgGuriu:true },
-  { id:29, nome:"Apoio para Downwind de Kitesurf", subtitulo:'', preco:600, regra:'6 horas de apoio', duracao:'6 horas', icone:'🪁', tipo:'kite', porPessoa:false, hasImgGuriu:true },
+  { id:29, nome:"Apoio para Downwind de Kitesurf", subtitulo:'', preco:599, regra:'6 horas de apoio', duracao:'6 horas', icone:'🪁', tipo:'kite', porPessoa:false, hasImgGuriu:true },
 ];
 const IMG = {
 "p7675":"/img/por-do-sol-na-praia-de-jeri.jpg",
@@ -1720,7 +1765,7 @@ const imagensPasseio = {
  26:{capa:'/img/lagoa-do-paraiso-rede-e-palha.jpg',pos:'center',galeria:['/img/lagoa-do-paraiso-agua-verde.jpg','/img/lagoa-do-paraiso-areia-e-palha.jpg','/img/lagoa-do-paraiso-rede-verde.jpg']},
  27:{capa:'/img/lagoa-do-paraiso-rede-verde.jpg',pos:'center',galeria:['/img/lagoa-do-paraiso-rede-sob-palha.jpg','/img/lagoa-do-paraiso-areia-e-palha.jpg','/img/lagoa-do-paraiso-agua-verde.jpg']},
  28:{capa:'/img/ponto-raiz-lagoa-do-paraiso.jpg',pos:'center',galeria:['/img/ponto-raiz-palafita.jpg','/img/lagoa-do-paraiso-rede-sob-palha.jpg','/img/lagoa-do-paraiso-areia-e-palha.jpg']},
- 29:{capa:'/img/kitesurf-prea.jpg',pos:'center',galeria:['/img/kitesurf-apoio-praia.jpg','/img/kitesurf-prancha.jpg','/img/kitesurf-prea-coqueiros.jpg']},
+ 29:{capa:'/img/kitesurf-salto.jpg',pos:'center 30%',galeria:['/img/kitesurf-varios-kites.jpg','/img/kitesurf-velejando-mar.jpg','/img/kitesurf-apoio-praia.jpg']},
  15:{capa:IMG['g3110'],pos:'center 40%',galeria:['/img/barraca-do-henrique-canoa.jpg','/img/barraca-do-henrique-rio-guriu.jpg','/img/barraca-do-henrique-mangue.jpg',IMG['9809'],IMG['g1967'],IMG['8048']]},
 };
 
@@ -1742,8 +1787,34 @@ let cupons = [
 let cupomAplicado = null;
 let parceiroRef = null; // parceiro que veio pelo QR/link (?ref=CODIGO)
 
-function renderCards(lista) {
-  const container = document.getElementById('cards-container');
+function passeiosDia() { return passeios.filter(p => p.tipo === 'dia'); }
+const DESTAQUE_DIA = {"16": ["🎟 Entrada a partir de R$60", "🎟 Entry from R$60", "🎟 Entrada desde R$60", "🎟 Entrée dès R$60"], "17": ["💦 Pulo no buraco · entrada R$40", "💦 Jump in · entry R$40", "💦 Salto al agujero · entrada R$40", "💦 Saut dans le trou · entrée R$40"], "18": ["🛶 Travessia de jangada R$60", "🛶 Raft crossing R$60", "🛶 Cruce en jangada R$60", "🛶 Traversée en jangada R$60"], "25": ["🛏 Camas VIP · entrada R$40", "🛏 VIP daybeds · entry R$40", "🛏 Camas VIP · entrada R$40", "🛏 Lits VIP · entrée R$40"], "26": ["🍽 Alta gastronomia · sem entrada", "🍽 Fine dining · no entry fee", "🍽 Alta gastronomía · sin entrada", "🍽 Gastronomie · entrée libre"], "27": ["💸 Mais em conta · sem entrada", "💸 Budget-friendly · no entry fee", "💸 Económica · sin entrada", "💸 Petit budget · entrée libre"], "28": ["🌿 Novo e tranquilo · sem entrada", "🌿 New and quiet · no entry fee", "🌿 Nuevo y tranquilo · sin entrada", "🌿 Récent et calme · entrée libre"], "29": ["🚙 Buggy ou Hilux 4x4", "🚙 4x4 buggy or Hilux", "🚙 Buggy o Hilux 4x4", "🚙 Buggy ou Hilux 4x4"]};
+function tagsCard(p) {
+  var d = DESTAQUE_DIA[p.id], li = ({pt:0,en:1,es:2,fr:3})[LANG] || 0;
+  if (p.tipo === 'dia' && d) return '<span class="tag">' + T('🕘 Saída 9h30','🕘 Departs 9:30 am','🕘 Salida 9:30','🕘 Départ 9h30') + '</span><span class="tag tag-dest">' + d[li] + '</span>';
+  if (p.tipo === 'kite' && d) return '<span class="tag">' + ["⏱ 6h de apoio", "⏱ 6h of support", "⏱ 6h de apoyo", "⏱ 6h d’assistance"][li] + '</span><span class="tag tag-dest">' + d[li] + '</span>';
+  return '<span class="tag">⏱ ' + trDur(p.duracao) + '</span><span class="tag">👥 ' + trRegra(p.regra) + '</span>';
+}
+function renderKite() {
+  renderCards(passeios.filter(p => p.tipo === 'kite'), 'kite-container');
+  var c = document.getElementById('kite-container'); if (!c) return;
+  var li = ({pt:0,en:1,es:2,fr:3})[LANG] || 0, H4 = function (a) { return a[li]; };
+  var urls = {"pt": "/kitesurf/", "en": "/en/kitesurf/", "es": "/es/kitesurf/", "fr": "/fr/kitesurf/"}, wpp = {"pt": "https://wa.me/5588988526911?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20aulas%20de%20kitesurf.", "en": "https://wa.me/5588988526911?text=Hi%21%20I%27d%20like%20to%20know%20about%20kitesurf%20lessons.", "es": "https://wa.me/5588988526911?text=%C2%A1Hola%21%20Quiero%20informaci%C3%B3n%20sobre%20clases%20de%20kitesurf.", "fr": "https://wa.me/5588988526911?text=Bonjour%20%21%20Je%20voudrais%20des%20informations%20sur%20les%20cours%20de%20kitesurf."};
+  var a = document.createElement('div');
+  a.className = 'card'; a.style.cursor = 'pointer';
+  a.style.backgroundImage = "linear-gradient(to top, rgba(13,10,7,0.88) 0%, rgba(13,10,7,0.35) 45%, rgba(13,10,7,0.05) 100%), url('/img/kitesurf-lagoa-velejando.jpg')";
+  a.style.backgroundSize = 'cover'; a.style.backgroundPosition = 'center'; a.style.minHeight = '220px';
+  a.style.display = 'flex'; a.style.flexDirection = 'column'; a.style.justifyContent = 'flex-end';
+  a.addEventListener('click', function () { location.href = urls[LANG] || '/kitesurf/'; });
+  a.innerHTML = '<h3>' + H4(["Aulas de Kitesurf", "Kitesurf Lessons", "Clases de Kitesurf", "Cours de Kitesurf"]) + '</h3>' +
+    '<div class="card-details"><span class="tag">' + H4(["🏄 Do iniciante ao downwind", "🏄 Beginner to downwind", "🏄 Del principiante al downwind", "🏄 Du débutant au downwind"]) + '</span><span class="tag tag-dest">' + H4(["🤝 Instrutores locais", "🤝 Local instructors", "🤝 Instructores locales", "🤝 Moniteurs locaux"]) + '</span></div>' +
+    '<div class="card-footer"><div><div class="price">' + H4(["Consulte", "On request", "Consultar", "Sur demande"]) + '</div><div class="price-note">' + H4(["valores sob consulta", "prices on request", "precios a consultar", "tarifs sur demande"]) + '</div></div>' +
+    '<a class="btn-reservar" target="_blank" rel="noopener" href="' + (wpp[LANG] || wpp.pt) + '" onclick="event.stopPropagation()">' + H4(["Consultar", "Ask", "Consultar", "Demander"]) + '</a></div>';
+  c.appendChild(a);
+}
+function renderCards(lista, alvo) {
+  const container = document.getElementById(alvo || 'cards-container');
+  if (!container) return;
   container.innerHTML = '';
   lista.forEach(p => {
     const card = document.createElement('div');
@@ -1757,8 +1828,7 @@ function renderCards(lista) {
       <h3>${trP(TR_NOME,p.id,p.nome)}${(p.subtitulo && p.id !== 4) ? ' <span style="color:var(--laranja-claro);font-size:0.85em">· ' + trP(TR_SUB,p.id,p.subtitulo) + '</span>' : ''}</h3>
       ${(p.subtitulo && p.id === 4) ? '<div style="text-align:right;color:var(--laranja-claro);font-size:0.85rem;font-weight:700;margin-top:-0.35rem;margin-bottom:auto;text-shadow:0 1px 4px rgba(0,0,0,0.85)">' + trP(TR_SUB,p.id,p.subtitulo) + '</div>' : ''}
       <div class="card-details">
-        <span class="tag">⏱ ${trDur(p.duracao)}</span>
-        <span class="tag">👥 ${trRegra(p.regra)}</span>
+        ${tagsCard(p)}
         ${p.hasImg ? '<span class="tag" style="flex-basis:100%;font-size:0.6rem">🌴 Lagoa Azul · Pinguela · Barrinha · ' + T('Pôr do Sol','Sunset','Atardecer','Coucher de soleil') + '</span>' : ''}
       </div>
       <div class="card-footer">
@@ -1977,7 +2047,7 @@ function infoDoPasseio(p) {
     return { descricao: "Transporte compartilhado de Jeri até o Ponto Raiz, na Lagoa do Paraíso, com retorno no fim da tarde. É uma barraca nova e mais vazia, sem cobrança de entrada e com preços parecidos com os das barracas simples, para quem quer sossego na lagoa. Buscamos você na pousada pela manhã, deixamos no Ponto Raiz e voltamos para buscar à tarde. O valor é por pessoa.", roteiro: ["Busca na sua pousada em Jeri, entre 9h e 9h30", "Chegada ao Ponto Raiz, na Lagoa do Paraíso", "Dia livre para aproveitar no seu ritmo", "Retorno entre 15h30 e 16h, com entrega na sua pousada"], dicas: ["Não cobra entrada", "Leve protetor solar e roupa de banho", "Alimentação e bebidas não estão inclusas"], nota: null };
   }
   if (p.id === 29) {
-    return { descricao: "Apoio em terra para kitesurfistas fazerem downwind no litoral de Jericoacoara. Durante até 6 horas, nossa equipe acompanha o seu percurso pela costa em veículo 100% 4x4 (buggy ou Hilux, conforme a disponibilidade), para você velejar sem se preocupar com o retorno. O horário é combinado com você, conforme o vento do dia. O valor é por grupo.", roteiro: ["Combinamos com você o horário e o percurso, conforme o vento", "Apoio em terra durante o downwind, por até 6 horas, em buggy ou Hilux 4x4", "Retorno ao ponto combinado no fim do percurso"], dicas: ["Fale com a gente pelo WhatsApp antes de reservar para alinhar data, horário e percurso", "Equipamento de kitesurf não incluso", "Alimentação e bebidas não estão inclusas"], nota: null };
+    return { descricao: "Apoio em terra para kitesurfistas fazerem downwind no litoral do Preá e região. Durante até 6 horas, nossa equipe acompanha o seu percurso pela costa em veículo 100% 4x4 (buggy ou Hilux, conforme a disponibilidade), para você velejar sem se preocupar com o retorno. O horário é combinado com você, conforme o vento do dia. O valor é por grupo.", roteiro: ["Busca na sua pousada, no horário combinado conforme o vento", "Saída do ponto de partida da rota escolhida, conforme o seu nível", "O guia acompanha você pela margem, dirigindo o buggy ou a Hilux 4x4, durante todo o percurso (até 6 horas)", "Retorno à sua pousada no fim do downwind"], dicas: ["Rotas mais praticadas: Barrinha → Preá e Preá → até a placa antes de Jeri. Também dá para fazer Jeri → Guriú, Jeri → Tatajuba e Preá → Tatajuba, conforme o seu nível", "Perto de Jeri o vento muda bastante por causa do Serrote, por isso muitos downwinds terminam antes da vila", "Melhor vento de agosto a dezembro, com auge de agosto a outubro; novembro costuma ser muito bom também, mas varia de ano para ano", "Fotos podem ser negociadas à parte, direto com o guia", "Precisa de mais tempo? A hora extra pode ser combinada", "Fale com a gente pelo WhatsApp antes de reservar para alinhar data, horário e rota"], nota: null };
   }
 
   // Extremo Leste tem roteiro próprio (já indicado no card)
@@ -2564,6 +2634,8 @@ function abrirReservaPorId(id) {
 
 // Init
 renderCards(passeiosCompletos());
+renderCards(passeiosDia(), 'dia-container');
+renderKite();
 aplicarParceiroDaURL();
 
 // Navegação interna suave — evita que os links com # pareçam ir para fora do site
@@ -2663,7 +2735,7 @@ function _ph(sel, v) { var el = _q(sel); if (el && v != null) el.placeholder = v
 
 function aplicarIdioma() {
   // NAV
-  var nl = _all('.nav-links a');
+  var nl = _all('.nav-links a:not(.nav-dia)');
   _set(nl[0], T('Passeios','Tours','Paseos','Circuits'));
   _set(nl[1], T('Transfer','Transfers','Traslados','Transferts'));
   _set(nl[2], T('Dúvidas','FAQ','Preguntas','FAQ'));
@@ -2709,7 +2781,6 @@ function aplicarIdioma() {
   _set(_q('#passeios .section-title'), T('Nossos passeios','Our tours','Nuestros paseos','Nos circuits'));
   _set(_q('#passeios .section-sub'), T('Cada roteiro pensado para você não perder nada de Jericoacoara.','Every itinerary designed so you miss nothing in Jericoacoara.','Cada recorrido pensado para que no te pierdas nada de Jericoacoara.','Chaque itinéraire conçu pour ne rien manquer de Jericoacoara.'));
   var tb = _all('#passeios .tabs .tab:not(.tab-dia)');
-  _set(_q('#passeios .tabs .tab-dia'), T('☀️ Passe o dia','☀️ Day trips','☀️ Pasa el día','☀️ Journées'));
   _set(tb[0], T('Todos','All','Todos','Tous'));
   _set(tb[1], T('⭐ Destaque','⭐ Featured','⭐ Destacado','⭐ En vedette'));
   _set(tb[2], T('Leste','East','Este','Est'));
@@ -2815,7 +2886,19 @@ function aplicarIdioma() {
   var _cnote = _q('#cartao-note'); if (_cnote && /Finalize pelo WhatsApp/i.test(_cnote.textContent)) _set(_cnote, T('Finalize pelo WhatsApp — nosso atendente enviará o link de pagamento seguro por cartão de crédito em até 5 minutos.','Finish on WhatsApp — our agent will send the secure credit card payment link within 5 minutes.','Finaliza por WhatsApp — nuestro agente enviará el enlace de pago seguro por tarjeta de crédito en hasta 5 minutos.','Finalisez sur WhatsApp — notre agent enverra le lien de paiement sécurisé par carte de crédit sous 5 minutes.'));
   var _bwc = _q('#btn-whatsapp-cartao'); if (_bwc && /Enviar comprovante|Send receipt|Enviar comprobante|Envoyer le reçu/i.test(_bwc.textContent)) _set(_bwc, _bwText);
 
-  if (typeof renderCards === 'function' && typeof passeios !== 'undefined') { try { renderCards(passeiosCompletos()); } catch (e) {} }
+  _set(_q('#kite-label'), T(...["🪁 Kitesurf", "🪁 Kitesurf", "🪁 Kitesurf", "🪁 Kitesurf"]));
+  _set(_q('#kite-titulo'), T(...["Kitesurf no Preá", "Kitesurf in Preá", "Kitesurf en el Preá", "Kitesurf à Preá"]));
+  _set(_q('#kite-sub'), T(...["Apoio 4x4 para o seu downwind pela costa e aulas com instrutores locais.", "4x4 support for your downwind along the coast, and lessons with local instructors.", "Apoyo 4x4 para tu downwind por la costa y clases con instructores locales.", "Assistance 4x4 pour votre downwind le long de la côte et cours avec des moniteurs locaux."]));
+  _set(_q('#kite-mais'), T(...["Rotas, época do vento e aulas →", "Routes, wind season and lessons →", "Rutas, época de viento y clases →", "Parcours, saison du vent et cours →"]));
+  var _km = _q('#kite-mais'); if (_km) _km.href = ({"pt": "/kitesurf/", "en": "/en/kitesurf/", "es": "/es/kitesurf/", "fr": "/fr/kitesurf/"})[LANG] || '/kitesurf/';
+  _set(_q('.nav-dia'), T('Passe o dia','Day trips','Pasa el día','Journées'));
+  _set(_q('#dia-label'), T('☀️ Novidade','☀️ New','☀️ Novedad','☀️ Nouveau'));
+  _set(_q('#dia-titulo'), T('Passe o dia','Day trips','Pasa el día','Journées'));
+  _set(_q('#dia-sub'), T('Escolha um lugar e aproveite o dia inteiro, sem roteiro. Buscamos você na pousada pela manhã e voltamos para buscar à tarde, a partir de R$89 por pessoa.','Pick one place and enjoy the whole day, no itinerary. We pick you up at your guesthouse in the morning and come back for you in the afternoon, from R$89 per person.','Elige un lugar y disfruta el día entero, sin itinerario. Te recogemos en la posada por la mañana y volvemos a buscarte por la tarde, desde R$89 por persona.','Choisissez un endroit et profitez de toute la journée, sans itinéraire. Nous venons vous chercher le matin et revenons l’après-midi, à partir de R$89 par personne.'));
+  _set(_q('#dia-mais'), T('Ver todas as opções e o que custa em cada lugar →','See all options and what each place costs →','Ver todas las opciones y cuánto cuesta cada lugar →','Voir toutes les options et les prix sur place →'));
+  var _dm = _q('#dia-mais'); if (_dm) _dm.href = ({"pt": "/passeios/passe-o-dia/", "en": "/en/tours/day-trips/", "es": "/es/paseos/pasa-el-dia/", "fr": "/fr/circuits/journees/"})[LANG] || '/passeios/passe-o-dia/';
+  _set(_q('#hero-dia-txt'), T('Passe o dia no Alchymist, Buraco Azul, Lagoa Azul e mais','Spend the day at Alchymist, Buraco Azul, Lagoa Azul and more','Pasa el día en el Alchymist, Buraco Azul, Lagoa Azul y más','Une journée à l’Alchymist, au Buraco Azul, à la Lagoa Azul et plus'));
+  if (typeof renderCards === 'function' && typeof passeios !== 'undefined') { try { renderCards(passeiosCompletos()); renderCards(passeiosDia(), 'dia-container'); renderKite(); } catch (e) {} }
   marcarBotaoIdioma();
 }
 
@@ -2984,12 +3067,22 @@ var DESC_TR = {
   "Chegada à Nova Esperança, na Lagoa do Paraíso": { en: "Arrival at Nova Esperança, at Lagoa do Paraíso", es: "Llegada a Nova Esperança, en la Lagoa do Paraíso", fr: "Arrivée à Nova Esperança, sur la Lagoa do Paraíso" },
   "Transporte compartilhado de Jeri até o Ponto Raiz, na Lagoa do Paraíso, com retorno no fim da tarde. É uma barraca nova e mais vazia, sem cobrança de entrada e com preços parecidos com os das barracas simples, para quem quer sossego na lagoa. Buscamos você na pousada pela manhã, deixamos no Ponto Raiz e voltamos para buscar à tarde. O valor é por pessoa.": { en: "Shared transport from Jeri to Ponto Raiz, at Lagoa do Paraíso, returning in the late afternoon. It is a new, quieter beach hut with no entry fee and prices similar to the simpler huts, for peace and quiet on the lagoon. We pick you up at your guesthouse in the morning, drop you at Ponto Raiz and come back for you in the afternoon. Price is per person.", es: "Transporte compartido de Jeri a Ponto Raiz, en la Lagoa do Paraíso, con regreso al final de la tarde. Es una barraca nueva y más tranquila, sin cobro de entrada y con precios parecidos a los de las barracas sencillas, para quien busca calma en la laguna. Te recogemos en la posada por la mañana, te dejamos en Ponto Raiz y volvemos a buscarte por la tarde. El precio es por persona.", fr: "Transport partagé de Jeri au Ponto Raiz, sur la Lagoa do Paraíso, avec retour en fin d'après-midi. C'est une paillote récente et plus calme, sans droit d'entrée et à des prix proches des paillotes simples, pour la tranquillité sur la lagune. Nous venons vous chercher le matin, vous déposons au Ponto Raiz et revenons l'après-midi. Prix par personne." },
   "Chegada ao Ponto Raiz, na Lagoa do Paraíso": { en: "Arrival at Ponto Raiz, at Lagoa do Paraíso", es: "Llegada a Ponto Raiz, en la Lagoa do Paraíso", fr: "Arrivée au Ponto Raiz, sur la Lagoa do Paraíso" },
-  "Apoio em terra para kitesurfistas fazerem downwind no litoral de Jericoacoara. Durante até 6 horas, nossa equipe acompanha o seu percurso pela costa em veículo 100% 4x4 (buggy ou Hilux, conforme a disponibilidade), para você velejar sem se preocupar com o retorno. O horário é combinado com você, conforme o vento do dia. O valor é por grupo.": { en: "Land support for kitesurfers doing a downwind along the Jericoacoara coast. For up to 6 hours, our team follows your route along the shore in a 100% 4x4 vehicle (buggy or Hilux, depending on availability), so you can ride without worrying about getting back. Times are arranged with you, depending on the day's wind. Price is per group.", es: "Apoyo en tierra para kitesurfistas que hacen downwind en la costa de Jericoacoara. Durante hasta 6 horas, nuestro equipo acompaña tu recorrido por la costa en vehículo 100% 4x4 (buggy o Hilux, según disponibilidad), para que navegues sin preocuparte por el regreso. El horario se acuerda contigo, según el viento del día. El precio es por grupo.", fr: "Assistance à terre pour les kitesurfeurs qui font un downwind sur la côte de Jericoacoara. Pendant jusqu'à 6 heures, notre équipe suit votre parcours le long du littoral en véhicule 100 % 4x4 (buggy ou Hilux, selon disponibilité), pour que vous naviguiez sans vous soucier du retour. L'horaire est convenu avec vous, selon le vent du jour. Prix par groupe." },
+  "Apoio em terra para kitesurfistas fazerem downwind no litoral do Preá e região. Durante até 6 horas, nossa equipe acompanha o seu percurso pela costa em veículo 100% 4x4 (buggy ou Hilux, conforme a disponibilidade), para você velejar sem se preocupar com o retorno. O horário é combinado com você, conforme o vento do dia. O valor é por grupo.": { en: "Land support for kitesurfers doing a downwind along the coast of Preá and around. For up to 6 hours, our team follows your route along the shore in a 100% 4x4 vehicle (buggy or Hilux, depending on availability), so you can ride without worrying about getting back. Times are arranged with you, depending on the day's wind. Price is per group.", es: "Apoyo en tierra para kitesurfistas que hacen downwind en la costa del Preá y la región. Durante hasta 6 horas, nuestro equipo acompaña tu recorrido por la costa en vehículo 100% 4x4 (buggy o Hilux, según disponibilidad), para que navegues sin preocuparte por el regreso. El horario se acuerda contigo, según el viento del día. El precio es por grupo.", fr: "Assistance à terre pour les kitesurfeurs qui font un downwind sur la côte de Preá et ses environs. Pendant jusqu'à 6 heures, notre équipe suit votre parcours le long du littoral en véhicule 100 % 4x4 (buggy ou Hilux, selon disponibilité), pour que vous naviguiez sans vous soucier du retour. L'horaire est convenu avec vous, selon le vent du jour. Prix par groupe." },
   "Combinamos com você o horário e o percurso, conforme o vento": { en: "We agree on the time and route with you, depending on the wind", es: "Acordamos contigo el horario y el recorrido, según el viento", fr: "Nous convenons avec vous de l'horaire et du parcours, selon le vent" },
   "Apoio em terra durante o downwind, por até 6 horas, em buggy ou Hilux 4x4": { en: "Land support during the downwind, for up to 6 hours, by 4x4 buggy or Hilux", es: "Apoyo en tierra durante el downwind, hasta 6 horas, en buggy o Hilux 4x4", fr: "Assistance à terre pendant le downwind, jusqu'à 6 heures, en buggy ou Hilux 4x4" },
   "Retorno ao ponto combinado no fim do percurso": { en: "Return to the agreed point at the end of the route", es: "Regreso al punto acordado al final del recorrido", fr: "Retour au point convenu en fin de parcours" },
   "Fale com a gente pelo WhatsApp antes de reservar para alinhar data, horário e percurso": { en: "Message us on WhatsApp before booking to agree on date, time and route", es: "Escríbenos por WhatsApp antes de reservar para acordar fecha, horario y recorrido", fr: "Écrivez-nous sur WhatsApp avant de réserver pour convenir de la date, de l'horaire et du parcours" },
   "Equipamento de kitesurf não incluso": { en: "Kitesurf equipment not included", es: "Equipo de kitesurf no incluido", fr: "Matériel de kitesurf non inclus" },
+  "Busca na sua pousada, no horário combinado conforme o vento": { en: "Pickup at your guesthouse, at a time set by the wind", es: "Recogida en tu posada, en el horario acordado según el viento", fr: "Prise en charge à votre hébergement, à l'heure fixée selon le vent" },
+  "Saída do ponto de partida da rota escolhida, conforme o seu nível": { en: "Start from the beginning of the route you chose, based on your level", es: "Salida desde el inicio de la ruta elegida, según tu nivel", fr: "Départ du début du parcours choisi, selon votre niveau" },
+  "O guia acompanha você pela margem, dirigindo o buggy ou a Hilux 4x4, durante todo o percurso (até 6 horas)": { en: "The guide follows you along the shore, driving the 4x4 buggy or Hilux, for the whole route (up to 6 hours)", es: "El guía te acompaña por la orilla, conduciendo el buggy o la Hilux 4x4, durante todo el recorrido (hasta 6 horas)", fr: "Le guide vous suit le long du rivage, au volant du buggy ou du Hilux 4x4, pendant tout le parcours (jusqu'à 6 heures)" },
+  "Retorno à sua pousada no fim do downwind": { en: "Drop-off at your guesthouse at the end of the downwind", es: "Regreso a tu posada al final del downwind", fr: "Retour à votre hébergement à la fin du downwind" },
+  "Rotas mais praticadas: Barrinha → Preá e Preá → até a placa antes de Jeri. Também dá para fazer Jeri → Guriú, Jeri → Tatajuba e Preá → Tatajuba, conforme o seu nível": { en: "Most popular routes: Barrinha → Preá and Preá → the sign just before Jeri. You can also do Jeri → Guriú, Jeri → Tatajuba and Preá → Tatajuba, depending on your level", es: "Rutas más practicadas: Barrinha → Preá y Preá → hasta el cartel antes de Jeri. También se puede hacer Jeri → Guriú, Jeri → Tatajuba y Preá → Tatajuba, según tu nivel", fr: "Parcours les plus pratiqués : Barrinha → Preá et Preá → jusqu'au panneau avant Jeri. On peut aussi faire Jeri → Guriú, Jeri → Tatajuba et Preá → Tatajuba, selon votre niveau" },
+  "Perto de Jeri o vento muda bastante por causa do Serrote, por isso muitos downwinds terminam antes da vila": { en: "Near Jeri the wind changes a lot because of the Serrote hill, so many downwinds end before the village", es: "Cerca de Jeri el viento cambia mucho por el cerro Serrote, por eso muchos downwinds terminan antes de la villa", fr: "Près de Jeri, le vent change beaucoup à cause de la colline du Serrote : beaucoup de downwinds se terminent avant le village" },
+  "Melhor vento de agosto a dezembro, com auge de agosto a outubro; novembro costuma ser muito bom também, mas varia de ano para ano": { en: "Best wind from August to December, peaking from August to October; November is usually very good too, but it varies year to year", es: "Mejor viento de agosto a diciembre, con el auge de agosto a octubre; noviembre suele ser muy bueno también, pero varía de un año a otro", fr: "Meilleur vent d'août à décembre, avec un pic d'août à octobre ; novembre est souvent très bon aussi, mais cela varie d'une année à l'autre" },
+  "Fotos podem ser negociadas à parte, direto com o guia": { en: "Photos can be arranged separately, directly with the guide", es: "Las fotos se pueden negociar aparte, directo con el guía", fr: "Les photos se négocient à part, directement avec le guide" },
+  "Precisa de mais tempo? A hora extra pode ser combinada": { en: "Need more time? Extra hours can be arranged", es: "¿Necesitas más tiempo? Las horas extra se pueden acordar", fr: "Besoin de plus de temps ? Les heures supplémentaires peuvent être convenues" },
+  "Fale com a gente pelo WhatsApp antes de reservar para alinhar data, horário e rota": { en: "Message us on WhatsApp before booking to agree on date, time and route", es: "Escríbenos por WhatsApp antes de reservar para acordar fecha, horario y ruta", fr: "Écrivez-nous sur WhatsApp avant de réserver pour convenir de la date, de l'horaire et du parcours" },
 };
 // ============ FIM TRADUÇÃO DAS DESCRIÇÕES ============
 
