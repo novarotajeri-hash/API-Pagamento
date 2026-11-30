@@ -25,7 +25,7 @@ const PASSEIOS = {
   26: { nome: 'Passe o dia na Casa B&B', preco: 89, porPessoa: true },
   27: { nome: 'Passe o dia na Nova Esperança', preco: 89, porPessoa: true },
   28: { nome: 'Passe o dia no Ponto Raiz', preco: 89, porPessoa: true },
-  29: { nome: 'Apoio para Downwind de Kitesurf', preco: 600, porPessoa: false },
+  29: { nome: 'Apoio para Downwind de Kitesurf', preco: 599, porPessoa: false },
   21: { nome: 'Transfer Fortaleza - Jeri (Privativo)',        preco: 1499, porPessoa: false, transfer: true },
   22: { nome: 'Transfer Fortaleza - Jeri (Compartilhado)',    preco: 449,  porPessoa: true,  transfer: true },
   23: { nome: 'Transfer Jericoacoara - Jeri (Privativo)',     preco: 389,  porPessoa: false, transfer: true },
