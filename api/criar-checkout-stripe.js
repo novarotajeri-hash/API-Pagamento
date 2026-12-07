@@ -51,7 +51,12 @@ export default async function handler(req, res) {
     if (!b.id && b.preference_id) {
       const doMP = await pedidoDaPreferencia(b.preference_id);
       if (!doMP) return res.status(404).json({ erro: 'Pedido nao encontrado' });
-      b = Object.assign(doMP, { ref: b.ref || doMP.ref, lang });
+      b = Object.assign(doMP, { ref: b.ref || doMP.ref, lang, teste: b.teste === true });
+    }
+
+    // Com a chave de TESTE, só abre para quem está testando (site aberto com ?stripe=teste)
+    if (!String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_live_') && b.teste !== true) {
+      return res.status(403).json({ erro: 'Cartao internacional ainda em teste' });
     }
 
     const pd = calcularPedido(b, b.ref);
