@@ -1182,6 +1182,9 @@
 .pag-opcoes.estrangeiro .btn-intl { order: -2; background: #635bff; border-color: #635bff; color: #fff; padding: 1rem; font-size: 1rem; }
 .pag-opcoes.estrangeiro .btn-intl:hover { background: #5148e5; }
 .pag-opcoes.estrangeiro .intl-nota { order: -1; margin: -0.2rem 0 0.35rem; color: rgba(253,240,220,0.7); }
+.pag-opcoes.sem-stripe .btn-intl { display: none; }
+.pag-opcoes.sem-stripe:not(.estrangeiro) .intl-nota { display: none; }
+.pag-opcoes.sem-stripe.estrangeiro .intl-nota { order: 2; margin: 0.2rem 0 0; padding: 0.7rem 0.85rem; border: 1px solid rgba(37,211,102,0.35); background: rgba(37,211,102,0.07); border-radius: 10px; text-align: left; color: rgba(253,240,220,0.8); }
 </style>
 </head>
 <body>
@@ -1939,11 +1942,36 @@ function linkIntl() {
   if (n) l.push('👥 ' + n);
   return 'https://wa.me/5588988526911?text=' + encodeURIComponent(l.join('\n'));
 }
+// Cartão internacional só aparece quando o Stripe está valendo (chave real na Vercel).
+// Para testar com a chave de teste: abra o site com ?stripe=teste
+var STRIPE_TESTE = (function () {
+  try {
+    if (/[?&]stripe=teste\b/.test(location.search)) sessionStorage.setItem('stripe_teste', '1');
+    return sessionStorage.getItem('stripe_teste') === '1';
+  } catch (e) { return /[?&]stripe=teste\b/.test(location.search); }
+})();
+var STRIPE_ON = STRIPE_TESTE;
+try {
+  fetch('/api/stripe-modo').then(function (r) { return r.json(); }).then(function (d) {
+    STRIPE_ON = !!(d && d.ativo) || STRIPE_TESTE;
+    atualizarAvisoIntl();
+  }).catch(function () {});
+} catch (e) {}
+
 function atualizarAvisoIntl() {
   var box = document.getElementById('pag-opcoes');
   if (!box) return;
   var gringo = (typeof LANG === 'string' && LANG !== 'pt');
   box.classList.toggle('estrangeiro', gringo);
+  box.classList.toggle('sem-stripe', !STRIPE_ON);
+  if (!STRIPE_ON) {
+    // sem Stripe: estrangeiro vê só o atalho do WhatsApp; em PT não aparece nada
+    var tw = document.getElementById('intl-nota-txt');
+    if (tw) tw.textContent = T('', '🌍 International card? Mercado Pago (Brazil) declines many foreign cards. Message us and we will book with another payment method:',
+      '🌍 ¿Tarjeta internacional? Mercado Pago (Brasil) rechaza muchas tarjetas extranjeras. Escríbenos y reservamos con otra forma de pago:',
+      '🌍 Carte internationale ? Mercado Pago (Brésil) refuse beaucoup de cartes étrangères. Écrivez-nous et nous réservons avec un autre moyen de paiement :');
+    return;
+  }
   var b = document.getElementById('btn-intl');
   if (b) b.textContent = T('🌍 Cartão internacional →', '🌍 International card →', '🌍 Tarjeta internacional →', '🌍 Carte internationale →');
   var t = document.getElementById('intl-nota-txt');
@@ -1967,6 +1995,7 @@ async function pagarStripe(corpo) {
   if (btnC) btnC.style.display = 'none';
   if (noteC) noteC.textContent = T('Abrindo o pagamento seguro (Stripe)...','Opening secure payment (Stripe)...','Abriendo el pago seguro (Stripe)...','Ouverture du paiement sécurisé (Stripe)...');
   corpo.lang = (typeof LANG === 'string') ? LANG : 'pt';
+  if (STRIPE_TESTE) corpo.teste = true;
   guardarPedido(corpo);
   try {
     const r = await fetch(BACKEND_URL + '/api/criar-checkout-stripe', {

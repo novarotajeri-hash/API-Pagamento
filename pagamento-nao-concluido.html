@@ -215,6 +215,10 @@
   var estadoParam = limpo(P.get('estado')).toLowerCase();
   var prefId = limpo(P.get('preference_id'));
   var viaStripe = limpo(P.get('gateway')) === 'stripe';
+  /* cartão internacional só aparece com o Stripe valendo (ou testando com ?stripe=teste no site) */
+  var stripeTeste = false;
+  try { stripeTeste = sessionStorage.getItem('stripe_teste') === '1' || /[?&]stripe=teste\b/.test(location.search); } catch (e) {}
+  var stripeOn = stripeTeste;
   var mRef = refURL.match(/(?:passeio|transfer)-(\d+)-/);
   var nomePasseio = mRef ? (NOMES[mRef[1]] || '') : '';
 
@@ -324,14 +328,22 @@
       "Bonjour ! J'ai une carte internationale et le paiement n'est pas passé. Peut-on réserver avec un autre moyen de paiement ?")]);
     document.getElementById('intl').innerHTML =
       '<strong>🌍 ' + esc(T('Cartão internacional?', 'International card?', '¿Tarjeta internacional?', 'Carte internationale ?')) + '</strong>' +
-      '<p>' + esc(T('O Mercado Pago recusa muitos cartões estrangeiros. Pague com segurança pelo Stripe, em reais (BRL): o seu banco converte para a sua moeda.',
+      '<p>' + esc(!stripeOn
+        ? T('O Mercado Pago recusa muitos cartões estrangeiros. Fale com a gente no WhatsApp e reservamos com outra forma de pagamento.',
+          'Mercado Pago (Brazil) declines many foreign cards. Message us on WhatsApp and we will book with another payment method.',
+          'Mercado Pago (Brasil) rechaza muchas tarjetas extranjeras. Escríbenos por WhatsApp y reservamos con otra forma de pago.',
+          "Mercado Pago (Brésil) refuse beaucoup de cartes étrangères. Écrivez-nous sur WhatsApp et nous réservons avec un autre moyen de paiement.")
+        : T('O Mercado Pago recusa muitos cartões estrangeiros. Pague com segurança pelo Stripe, em reais (BRL): o seu banco converte para a sua moeda.',
         'Mercado Pago (Brazil) declines many foreign cards. Pay securely with Stripe in Brazilian reais (BRL): your bank converts it to your currency.',
         'Mercado Pago (Brasil) rechaza muchas tarjetas extranjeras. Paga de forma segura con Stripe, en reales (BRL): tu banco lo convierte a tu moneda.',
         "Mercado Pago (Brésil) refuse beaucoup de cartes étrangères. Payez en toute sécurité avec Stripe, en réais (BRL) : votre banque convertit dans votre devise.")) + '</p>' +
-      '<button type="button" class="btn btn-stripe" id="btn-stripe" onclick="tentarStripe()">💳 ' +
-      esc(viaStripe
-        ? T('Tentar de novo com cartão internacional', 'Try again with international card', 'Intentar de nuevo con tarjeta internacional', 'Réessayer avec une carte internationale')
-        : T('Tentar com cartão internacional', 'Try with international card', 'Intentar con tarjeta internacional', 'Essayer avec une carte internationale')) + '</button>' +
+      (stripeOn
+        ? '<button type="button" class="btn btn-stripe" id="btn-stripe" onclick="tentarStripe()">💳 ' +
+          esc(viaStripe
+            ? T('Tentar de novo com cartão internacional', 'Try again with international card', 'Intentar de nuevo con tarjeta internacional', 'Réessayer avec une carte internationale')
+            : T('Tentar com cartão internacional', 'Try with international card', 'Intentar con tarjeta internacional', 'Essayer avec une carte internationale')) + '</button>'
+        : '<a class="btn btn-wpp" href="' + wppIntl + '" target="_blank" rel="noopener">💬 ' +
+          esc(T('Reservar pelo WhatsApp', 'Book on WhatsApp', 'Reservar por WhatsApp', 'Réserver sur WhatsApp')) + '</a>') +
       '<small id="stripe-msg"></small>';
 
     var a = '';
@@ -361,6 +373,7 @@
     var corpo = pedidoGuardado();
     if (corpo) corpo = Object.assign({}, corpo, { ref: refURL, lang: LANG });
     else if (prefId) corpo = { preference_id: prefId, ref: refURL, lang: LANG };
+    if (corpo && stripeTeste) corpo.teste = true;
     else {
       /* sem os dados do pedido: volta para a reserva do mesmo passeio */
       location.href = mRef ? '/?reservar=' + mRef[1] + '&lang=' + LANG : '/';
@@ -398,6 +411,10 @@
 
   LANG = detectar();
   setLang(LANG);
+  fetch('/api/stripe-modo').then(function (r) { return r.json(); }).then(function (d) {
+    var on = !!(d && d.ativo) || stripeTeste;
+    if (on !== stripeOn) { stripeOn = on; pintar(); }
+  }).catch(function () {});
 })();
 </script>
 
