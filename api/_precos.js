@@ -1,8 +1,7 @@
 // ============================================================
 //  Passeio em Jeri — tabela de preços e cálculo do pedido
-//  Usado pelo pagamento com cartão internacional (Stripe).
-//  Mesmos valores, mesmos cupons e a mesma conta do /api/criar-pagamento (Mercado Pago).
-//  >>> Ao mudar um preço ou um parceiro, mude TAMBÉM em criar-pagamento.js e criar-pix.js <<<
+//  FONTE ÚNICA dos preços: usada pelo cartão BR e PIX (Mercado Pago) e pelo cartão internacional (Stripe).
+//  Ao mudar um preço aqui, mude também no index.html (lista "passeios" e "REVEILLON"), que é o que o cliente vê.
 //  (arquivo com "_" no começo: a Vercel não publica como endereço, só serve para importar)
 // ============================================================
 
@@ -36,6 +35,29 @@ export const PASSEIOS = {
   24: { nome: 'Transfer Jericoacoara - Jeri (Compartilhado)', preco: 89,   porPessoa: true,  transfer: true },
 };
 
+// Tarifa de Réveillon: passeios com DATA de 31/12 a 03/01 (todo ano). Preço por pessoa ou por grupo, como o normal.
+export const REVEILLON = {
+  1: 100, 4: 100, 16: 100, 17: 100, 18: 100, 25: 100, 26: 100, 27: 100, 28: 100, 24: 100,
+  22: 499, 9: 650, 10: 650, 2: 625, 3: 625, 5: 625, 6: 625, 7: 275, 8: 275,
+  11: 750, 15: 875, 29: 750, 23: 435, 21: 1875,
+};
+
+// Aceita 2026-12-31 (formato do site) ou 31/12/2026
+export function ehReveillon(data) {
+  const s = String(data || '').trim();
+  let m = s.match(/^\d{4}-(\d{2})-(\d{2})/), md = '';
+  if (m) md = m[1] + '-' + m[2];
+  else if ((m = s.match(/^(\d{2})\/(\d{2})\//))) md = m[2] + '-' + m[1];
+  return md === '12-31' || md === '01-01' || md === '01-02' || md === '01-03';
+}
+
+// Preço unitário do passeio na data escolhida
+export function precoUnitario(id, data) {
+  const p = PASSEIOS[id];
+  if (!p) return 0;
+  return (ehReveillon(data) && REVEILLON[id]) ? REVEILLON[id] : p.preco;
+}
+
 export const PARCEIROS = {
   'PARCEIRO10': { desconto: 0.10, parceiro: 'Parceiro Exemplo', email: '' },
   'FABIO': { desconto: 0.10, parceiro: 'Fabio', email: '' },
@@ -58,7 +80,7 @@ export function calcularPedido(b, refAnterior) {
   const cupom = txt(b.cupom, 40);
 
   const qtd = p.porPessoa ? Math.max(1, Math.min(20, parseInt(b.pessoas) || 1)) : 1;
-  let total = p.preco * qtd;
+  let total = precoUnitario(id, data) * qtd;
   if (p.transfer && direcao.toLowerCase() === 'ida e volta') total *= 2;
 
   const info = PARCEIROS[cupom.toUpperCase()];
@@ -89,7 +111,7 @@ export function calcularPedido(b, refAnterior) {
     cupom: info ? cupom.toUpperCase() : '',
     parceiro: info ? info.parceiro : '',
     parceiro_email: info ? (info.email || '') : '',
-    comissao: comissao || '', total,
+    comissao: comissao || '', total, reveillon: ehReveillon(data) && REVEILLON[id] ? 'sim' : '',
   };
 
   return { p, id, qtd, total, comissao, info, titulo, descricao: desc.join(' | ').slice(0, 240), ref, nome, email, metadata };

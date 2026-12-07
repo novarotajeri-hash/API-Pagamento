@@ -2,41 +2,8 @@
 // Cria pagamento PIX com o VALOR EXATO e retorna QR Code + copia-e-cola.
 // Confirmacao automatica via /api/webhook. Caminho: /api/criar-pix
 
-const PASSEIOS = {
-  1:  { nome: 'Leste Compartilhado (Jardineira)', preco: 89,  porPessoa: true  },
-  2:  { nome: 'Leste de Buggy',                    preco: 499, porPessoa: false },
-  3:  { nome: 'Leste de Quadriciclo',              preco: 499, porPessoa: false },
-  4:  { nome: 'Oeste Compartilhado (Jardineira)',  preco: 89,  porPessoa: true  },
-  5:  { nome: 'Oeste de Buggy',                    preco: 499, porPessoa: false },
-  6:  { nome: 'Oeste de Quadriciclo',              preco: 499, porPessoa: false },
-  7:  { nome: 'Por do Sol de Buggy',               preco: 220, porPessoa: false },
-  8:  { nome: 'Por do Sol de Quadriciclo',         preco: 220, porPessoa: false },
-  9:  { nome: 'Privativo Oeste',                   preco: 599, porPessoa: false },
-  10: { nome: 'Privativo Leste',                   preco: 599, porPessoa: false },
-  11: { nome: 'Extremo Leste',                     preco: 599, porPessoa: false },
-  12: { nome: 'Guia Motorista no Seu Carro (Estacionamento incluso)', preco: 150, porPessoa: false },
-  13: { nome: 'Estacione em Jijoca + Transfer para Jeri',             preco: 60,  porPessoa: true  },
-  14: { nome: 'Transpasseio (Buggy ou Jardineira privativo)',         preco: 599, porPessoa: false },
-  15: { nome: 'Por do Sol de Canoa no Guriu', preco: 699, porPessoa: false },
-  16: { nome: 'Passe o dia no Alchymist Beach Club', preco: 89, porPessoa: true },
-  17: { nome: 'Passe o dia no Buraco Azul', preco: 89, porPessoa: true },
-  18: { nome: 'Passe o dia na Lagoa Azul', preco: 89, porPessoa: true },
-  25: { nome: 'Passe o dia no Caraúba Beach', preco: 89, porPessoa: true },
-  26: { nome: 'Passe o dia na Casa B&B', preco: 89, porPessoa: true },
-  27: { nome: 'Passe o dia na Nova Esperança', preco: 89, porPessoa: true },
-  28: { nome: 'Passe o dia no Ponto Raiz', preco: 89, porPessoa: true },
-  29: { nome: 'Apoio para Downwind de Kitesurf', preco: 599, porPessoa: false },
-  21: { nome: 'Transfer Fortaleza - Jeri (Privativo)',        preco: 1499, porPessoa: false, transfer: true },
-  22: { nome: 'Transfer Fortaleza - Jeri (Compartilhado)',    preco: 449,  porPessoa: true,  transfer: true },
-  23: { nome: 'Transfer Jericoacoara - Jeri (Privativo)',     preco: 389,  porPessoa: false, transfer: true },
-  24: { nome: 'Transfer Jericoacoara - Jeri (Compartilhado)', preco: 89,   porPessoa: true,  transfer: true },
-};
-
-const PARCEIROS = {
-  'PARCEIRO10': { desconto: 0.10, parceiro: 'Parceiro Exemplo', email: '' },
-  'FABIO': { desconto: 0.10, parceiro: 'Fabio', email: '' },
-  'CAIPIRINHA': { desconto: 0.10, parceiro: 'Caipirinha', email: '' },
-};
+// Preços, tarifa de Réveillon e cupons ficam em um só lugar: api/_precos.js
+import { PASSEIOS, PARCEIROS, precoUnitario } from './_precos.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -65,7 +32,7 @@ export default async function handler(req, res) {
     if (!email) return res.status(400).json({ erro: 'E-mail obrigatorio' });
 
     const qtd = p.porPessoa ? Math.max(1, Math.min(20, parseInt(pessoas) || 1)) : 1;
-    let total = p.preco * qtd;
+    let total = precoUnitario(id, data) * qtd;
     if (p.transfer && String(direcao).trim().toLowerCase() === 'ida e volta') total *= 2;
 
     const info = PARCEIROS[String(cupom).trim().toUpperCase()];
