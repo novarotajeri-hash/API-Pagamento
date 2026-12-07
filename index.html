@@ -1580,7 +1580,7 @@
     </div>
     <div class="form-group">
       <label>Data do passeio</label>
-      <input type="date" id="f-data" required />
+      <input type="date" id="f-data" required onchange="calcularTotal()" oninput="calcularTotal()" />
     </div>
     <div class="form-group transfer-only" style="display:none">
       <label>Sentido do transfer</label>
@@ -2279,14 +2279,33 @@ function irParaReserva() {
   });
 }
 
+// ===== TARIFA DE RÉVEILLON (passeios com data de 31/12 a 03/01, todo ano) =====
+// O MESMO valor precisa estar no backend (api/_precos.js → REVEILLON) para a cobrança bater.
+const REVEILLON = {
+  1: 100, 4: 100, 16: 100, 17: 100, 18: 100, 25: 100, 26: 100, 27: 100, 28: 100, 24: 100,
+  22: 499, 9: 650, 10: 650, 2: 625, 3: 625, 5: 625, 6: 625, 7: 275, 8: 275,
+  11: 750, 15: 875, 29: 750, 23: 435, 21: 1875
+};
+function ehReveillon(d) {
+  var m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  var md = m[1] + '-' + m[2];
+  return md === '12-31' || md === '01-01' || md === '01-02' || md === '01-03';
+}
+function precoAtual(p) {
+  if (!p) return 0;
+  var fd = document.getElementById('f-data');
+  return (fd && ehReveillon(fd.value) && REVEILLON[p.id]) ? REVEILLON[p.id] : p.preco;
+}
+
 function totalBase() {
   if (!passeioAtual) return 0;
   let base;
   if (!passeioAtual.fixo && passeioAtual.porPessoa) {
     const pessoas = parseInt(document.getElementById('f-pessoas').value) || 1;
-    base = passeioAtual.preco * pessoas;
+    base = precoAtual(passeioAtual) * pessoas;
   } else {
-    base = passeioAtual.preco;
+    base = precoAtual(passeioAtual);
   }
   if (passeioAtual.transfer) {
     const dir = document.getElementById('f-direcao');
@@ -2302,7 +2321,7 @@ function calcularTotal() {
 
   if (!passeioAtual.fixo && passeioAtual.porPessoa) {
     const pessoas = parseInt(document.getElementById('f-pessoas').value) || 1;
-    nota.textContent = `${pessoas} × R$${passeioAtual.preco}`;
+    nota.textContent = `${pessoas} × R$${precoAtual(passeioAtual)}`;
   } else if (passeioAtual.fixo) {
     nota.textContent = passeioAtual.regra;
   }
@@ -2311,6 +2330,10 @@ function calcularTotal() {
     if (_d && _d.value === 'Ida e volta') {
       nota.textContent = (nota.textContent ? nota.textContent + ' · ' : '') + 'ida e volta (2×)';
     }
+  }
+
+  if (ehReveillon((document.getElementById('f-data') || {}).value) && REVEILLON[passeioAtual.id]) {
+    nota.textContent = (nota.textContent ? nota.textContent + ' · ' : '') + T('🎆 Tarifa de Réveillon (31/12 a 03/01)', '🎆 New Year\'s rate (Dec 31 – Jan 3)', '🎆 Tarifa de Año Nuevo (31/12 al 03/01)', '🎆 Tarif du Nouvel An (31/12 au 03/01)');
   }
 
   const base = totalBase();
@@ -2391,12 +2414,12 @@ function recomendarPrivativo(total) {
   const rec = document.getElementById('rec-privativo');
   if (!rec) return;
   const priv = privativoEquivalente(passeioAtual);
-  if (priv && total > priv.preco) {
-    const economia = total - priv.preco;
+  if (priv && total > precoAtual(priv)) {
+    const economia = total - precoAtual(priv);
     rec.innerHTML =
       '💡 <strong>Que tal o passeio privativo?</strong><br>' +
       'Para essa quantidade de pessoas, o <strong>' + priv.nome + '</strong> sai por ' +
-      '<strong>R$' + priv.preco.toLocaleString('pt-BR') + ' fixo</strong> — mais em conta que os ' +
+      '<strong>R$' + precoAtual(priv).toLocaleString('pt-BR') + ' fixo</strong> — mais em conta que os ' +
       'R$' + total.toLocaleString('pt-BR') + ' do compartilhado (economia de R$' + economia.toLocaleString('pt-BR') + ')' +
       ', com o veículo só pra vocês e mais autonomia durante o passeio.' +
       '<button type="button" onclick="trocarPara(' + priv.id + ')">Ver passeio privativo →</button>';
