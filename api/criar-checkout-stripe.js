@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     const sessao = await stripe('POST', '/checkout/sessions', {
       mode: 'payment',
       locale: LOCALES[lang],
-      payment_method_types: ['card'],
+      allowed_payment_method_types: ['card'],   // só cartão (o PIX continua no Mercado Pago)
       line_items: [{
         quantity: 1,
         price_data: {
