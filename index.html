@@ -1172,6 +1172,16 @@
     .kite-grid .card { flex: 0 0 82%; scroll-snap-align: center; min-height: 250px !important; }
   }
   .kite-grid .tag { background: rgba(13,10,7,0.72); color: var(--areia); font-size: 0.72rem; padding: 0.25rem 0.55rem; }
+/* opções de pagamento: PIX e cartão BR (Mercado Pago) + cartão internacional (Stripe) */
+.pag-opcoes { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
+.pag-br { display: flex; gap: 0.75rem; }
+.btn-pagar.btn-intl { background: transparent; border: 1px solid rgba(99,91,255,0.7); color: #c9c6ff; padding: 0.8rem; font-size: 0.92rem; }
+.btn-pagar.btn-intl:hover { background: rgba(99,91,255,0.15); }
+.intl-nota { font-size: 0.74rem; line-height: 1.45; color: rgba(253,240,220,0.5); text-align: center; margin-top: -0.25rem; }
+.intl-nota a { color: #25D366; font-weight: 700; margin-left: 0.25rem; }
+.pag-opcoes.estrangeiro .btn-intl { order: -2; background: #635bff; border-color: #635bff; color: #fff; padding: 1rem; font-size: 1rem; }
+.pag-opcoes.estrangeiro .btn-intl:hover { background: #5148e5; }
+.pag-opcoes.estrangeiro .intl-nota { order: -1; margin: -0.2rem 0 0.35rem; color: rgba(253,240,220,0.7); }
 </style>
 </head>
 <body>
@@ -1501,6 +1511,10 @@
       <summary>Que horas é o pôr do sol em Jeri?</summary>
       <div class="faq-a">Entre 17h30 e 18h, dependendo da época do ano. <a href="/passeios/por-do-sol/#horarios">Veja a tabela mês a mês</a>.</div>
     </details>
+    <details class="faq-item">
+      <summary>Quais formas de pagamento vocês aceitam?</summary>
+      <div class="faq-a"><strong>PIX</strong> e <strong>cartão de crédito brasileiro</strong>, pelo Mercado Pago, com confirmação na hora. Para <strong>cartão emitido fora do Brasil</strong>, escolha <strong>Cartão internacional</strong> na reserva: o pagamento é feito com segurança pelo Stripe, em reais (BRL), e o seu banco converte para a sua moeda. Se tiver qualquer problema, reservamos pelo WhatsApp.</div>
+    </details>
   </div>
 </section>
 
@@ -1562,7 +1576,7 @@
     </div>
     <div class="form-group">
       <label>WhatsApp (com DDD)</label>
-      <input type="tel" id="f-telefone" inputmode="numeric" maxlength="16" placeholder="(88) 9 9999-9999" oninput="mascaraTelefone(this)" required />
+      <input type="tel" id="f-telefone" inputmode="tel" maxlength="20" placeholder="(88) 9 9999-9999" oninput="mascaraTelefone(this)" required />
     </div>
     <div class="form-group">
       <label>Data do passeio</label>
@@ -1616,9 +1630,16 @@
 
     <div id="rec-privativo" class="rec-privativo" style="display:none"></div>
 
-    <div style="display:flex;gap:0.75rem;margin-bottom:0.5rem">
-      <button class="btn-pagar" onclick="confirmarPedido('pix')" style="background:var(--laranja)">PIX →</button>
-      <button class="btn-pagar" onclick="confirmarPedido('cartao')" style="background:#2563eb">Cartão →</button>
+    <div class="pag-opcoes" id="pag-opcoes">
+      <div class="pag-br">
+        <button class="btn-pagar" onclick="confirmarPedido('pix')" style="background:var(--laranja)">PIX →</button>
+        <button class="btn-pagar" onclick="confirmarPedido('cartao')" style="background:#2563eb">Cartão →</button>
+      </div>
+      <button class="btn-pagar btn-intl" id="btn-intl" onclick="confirmarPedido('intl')">🌍 Cartão internacional →</button>
+      <div class="intl-nota" id="intl-nota">
+        <span id="intl-nota-txt">Cartão emitido fora do Brasil? Pague pelo Stripe, em reais (BRL).</span>
+        <a id="intl-wpp" href="#" target="_blank" rel="noopener" onclick="this.href = linkIntl()">WhatsApp</a>
+      </div>
     </div>
 
     <div class="pix-section" id="pix-section">
@@ -1897,8 +1918,70 @@ function abrirModal(p) {
   var _pou = document.getElementById('f-pousada'); if (_pou) _pou.value = '';
 
   calcularTotal();
+  atualizarAvisoIntl();
   document.getElementById('modal').classList.add('open');
   document.body.style.overflow = 'hidden';
+}
+
+// Cartão internacional: o Mercado Pago Brasil recusa muitos cartões estrangeiros.
+// Fora do PT, mostra um atalho para reservar pelo WhatsApp com outra forma de pagamento.
+function linkIntl() {
+  var p = passeioAtual || {};
+  var nome = (p.icone ? p.icone + ' ' : '') + (p.nome || '') + (p.subtitulo ? ' (' + p.subtitulo + ')' : '');
+  var d = (document.getElementById('f-data') || {}).value || '';
+  var n = p.porPessoa ? (parseInt((document.getElementById('f-pessoas') || {}).value) || 1) : 0;
+  var l = [T('Olá! Tenho cartão internacional. Podemos reservar com outra forma de pagamento?',
+             'Hi! I have an international card. Can we book with another payment method?',
+             '¡Hola! Tengo tarjeta internacional. ¿Podemos reservar con otra forma de pago?',
+             "Bonjour ! J'ai une carte internationale. Peut-on réserver avec un autre moyen de paiement ?"), ''];
+  if (nome.trim()) l.push(nome.trim());
+  if (d) l.push('📅 ' + d.split('-').reverse().join('/'));
+  if (n) l.push('👥 ' + n);
+  return 'https://wa.me/5588988526911?text=' + encodeURIComponent(l.join('\n'));
+}
+function atualizarAvisoIntl() {
+  var box = document.getElementById('pag-opcoes');
+  if (!box) return;
+  var gringo = (typeof LANG === 'string' && LANG !== 'pt');
+  box.classList.toggle('estrangeiro', gringo);
+  var b = document.getElementById('btn-intl');
+  if (b) b.textContent = T('🌍 Cartão internacional →', '🌍 International card →', '🌍 Tarjeta internacional →', '🌍 Carte internationale →');
+  var t = document.getElementById('intl-nota-txt');
+  if (t) t.textContent = T('Cartão emitido fora do Brasil? Pague pelo Stripe, em reais (BRL). Dúvidas?',
+    'Recommended for cards issued outside Brazil · secure payment by Stripe, charged in BRL. Questions?',
+    'Recomendado para tarjetas emitidas fuera de Brasil · pago seguro con Stripe, en reales (BRL). ¿Dudas?',
+    'Recommandé pour les cartes émises hors du Brésil · paiement sécurisé par Stripe, en réais (BRL). Une question ?');
+}
+
+// Guarda o pedido no navegador: se o pagamento não passar, a página
+// /pagamento-nao-concluido consegue reabrir o MESMO pedido no cartão internacional.
+function guardarPedido(corpo) {
+  try { localStorage.setItem('pedido_pendente', JSON.stringify({ corpo: corpo, ts: Date.now() })); } catch (e) {}
+}
+
+async function pagarStripe(corpo) {
+  const noteC = document.getElementById('cartao-note');
+  const btnC = document.getElementById('btn-whatsapp-cartao');
+  document.getElementById('cartao-section').classList.add('visible');
+  document.getElementById('pix-section').classList.remove('visible');
+  if (btnC) btnC.style.display = 'none';
+  if (noteC) noteC.textContent = T('Abrindo o pagamento seguro (Stripe)...','Opening secure payment (Stripe)...','Abriendo el pago seguro (Stripe)...','Ouverture du paiement sécurisé (Stripe)...');
+  corpo.lang = (typeof LANG === 'string') ? LANG : 'pt';
+  guardarPedido(corpo);
+  try {
+    const r = await fetch(BACKEND_URL + '/api/criar-checkout-stripe', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+    });
+    const d = await r.json();
+    if (d && d.url) { window.location.href = d.url; return; }
+    throw new Error((d && (d.detalhe || d.erro)) || 'erro');
+  } catch (e) {
+    if (noteC) noteC.textContent = T('Não foi possível abrir o pagamento internacional agora. Fale com a gente no WhatsApp que reservamos por lá.',
+      'We could not open the international payment right now. Message us on WhatsApp and we will book it there.',
+      'No pudimos abrir el pago internacional ahora. Escríbenos por WhatsApp y reservamos por allí.',
+      "Impossible d'ouvrir le paiement international pour le moment. Écrivez-nous sur WhatsApp et nous réservons par là.");
+    if (btnC) { btnC.style.display = 'inline-flex'; btnC.href = linkIntl(); btnC.textContent = T('💬 Reservar pelo WhatsApp','💬 Book on WhatsApp','💬 Reservar por WhatsApp','💬 Réserver sur WhatsApp'); }
+  }
 }
 
 function fecharModal() {
@@ -2357,6 +2440,8 @@ function mascaraCPF(el) {
 }
 
 function mascaraTelefone(el) {
+  // Número estrangeiro: quem começa com + digita livre (só números e espaços)
+  if (/^\s*\+/.test(el.value)) { el.value = '+' + el.value.replace(/[^\d ]/g, '').replace(/^ +/, '').slice(0, 20); return; }
   const d = el.value.replace(/\D/g, '').slice(0, 11);
   let out = '';
   if (d.length > 0) out = '(' + d.slice(0, 2);
@@ -2483,10 +2568,12 @@ async function pagarCartaoMP(id, pessoas, nome, email, btn) {
     const _pou = document.getElementById('f-pousada');
     const direcao = (ehTransfer && _dir) ? _dir.value : '';
     const pousada = _pou ? _pou.value.trim() : '';
+    const corpoMP = { id, pessoas, cupom: cupomAplicado ? cupomAplicado.codigo : '', nome, email, data: dataReserva, telefone, direcao, pousada };
+    guardarPedido(Object.assign({ lang: (typeof LANG === 'string') ? LANG : 'pt' }, corpoMP));
     const r = await fetch(BACKEND_URL + '/api/criar-pagamento', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, pessoas, cupom: cupomAplicado ? cupomAplicado.codigo : '', nome, email, data: dataReserva, telefone, direcao, pousada })
+      body: JSON.stringify(corpoMP)
     });
     const data = await r.json();
     const destino = MODO_TESTE ? (data.sandbox || data.url) : (data.url || data.sandbox);
@@ -2517,8 +2604,12 @@ function confirmarPedido(tipo) {
     return;
   }
   const telDigits = tel.replace(/\D/g, '');
-  if (telDigits.length < 10 || telDigits.length > 11) {
-    alert('Celular inválido. Informe o número com DDD, ex.: (88) 9 9999-9999.');
+  const telIntl = /^\s*\+/.test(tel) && !/^\s*\+\s*55/.test(tel);
+  if (telIntl ? (telDigits.length < 8 || telDigits.length > 15) : (telDigits.length < 10 || telDigits.length > 11)) {
+    alert(T('Celular inválido. Informe o número com DDD, ex.: (88) 9 9999-9999. Número estrangeiro: comece com + e o código do país.',
+            'Invalid phone. Foreign number: start with + and your country code, e.g. +1 555 123 4567.',
+            'Celular inválido. Número extranjero: empieza con + y el código del país, ej.: +54 9 11 1234 5678.',
+            'Téléphone invalide. Numéro étranger : commencez par + et l\'indicatif du pays, ex. : +33 6 12 34 56 78.'));
     return;
   }
   if (!validarEmail(email)) {
@@ -2574,6 +2665,19 @@ function confirmarPedido(tipo) {
   );
 
   document.getElementById('btn-whatsapp').href = `https://wa.me/5588988526911?text=${msg}`;
+  if (tipo === 'intl') {
+    const _dirI = document.getElementById('f-direcao');
+    const _pouI = document.getElementById('f-pousada');
+    pagarStripe({
+      id: passeioAtual.id,
+      pessoas: passeioAtual.porPessoa ? (parseInt(document.getElementById('f-pessoas').value) || 1) : 1,
+      cupom: cupomAplicado ? cupomAplicado.codigo : '',
+      nome, email, data, telefone: tel,
+      direcao: (passeioAtual.transfer && _dirI) ? _dirI.value : '',
+      pousada: _pouI ? _pouI.value.trim() : ''
+    });
+    return;
+  }
   if (tipo === 'pix') {
     document.getElementById('pix-section').classList.add('visible');
     document.getElementById('cartao-section').classList.remove('visible');
@@ -2734,6 +2838,7 @@ function _html(el, v) { if (el && v != null) el.innerHTML = v; }
 function _ph(sel, v) { var el = _q(sel); if (el && v != null) el.placeholder = v; }
 
 function aplicarIdioma() {
+  try { atualizarAvisoIntl(); var _ft = document.getElementById('f-telefone'); if (_ft) _ft.placeholder = (LANG === 'pt') ? '(88) 9 9999-9999' : '+1 555 123 4567'; } catch (e) {}
   // NAV
   var nl = _all('.nav-links a:not(.nav-dia)');
   _set(nl[0], T('Passeios','Tours','Paseos','Circuits'));
@@ -2833,6 +2938,11 @@ function aplicarIdioma() {
   _html(fa[9], T("Para entrar em Jericoacoara é cobrada a Taxa de Turismo Sustentável (TTS): R$41,50 por pessoa, válida por até 10 dias. Dá para pagar <a href=\"https://speedgov.com.br/satjij/servlet/com.satweb.gerataxaturs\" target=\"_blank\" rel=\"noopener\">online, no site da prefeitura</a>, ou presencialmente em Jijoca ou na entrada da vila. Pagar antes evita fila em feriados e na alta temporada. Isenções previstas pela prefeitura (como crianças até 12 anos, maiores de 60 anos e pessoas com deficiência) são comprovadas com documento.", "To enter Jericoacoara you pay the Sustainable Tourism Fee (TTS): R$41.50 per person, valid for up to 10 days. You can pay <a href=\"https://speedgov.com.br/satjij/servlet/com.satweb.gerataxaturs\" target=\"_blank\" rel=\"noopener\">online on the city website</a> or in person in Jijoca or at the village entrance. Paying ahead avoids queues on holidays and in high season. Exemptions set by the city (such as children up to 12, people over 60 and people with disabilities) require an ID document.", "Para entrar a Jericoacoara se cobra la Tasa de Turismo Sostenible (TTS): R$41,50 por persona, válida hasta 10 días. Puedes pagarla <a href=\"https://speedgov.com.br/satjij/servlet/com.satweb.gerataxaturs\" target=\"_blank\" rel=\"noopener\">online en el sitio de la municipalidad</a> o en persona en Jijoca o en la entrada de la villa. Pagar antes evita filas en feriados y temporada alta. Las exenciones previstas por la municipalidad (como niños hasta 12 años, mayores de 60 y personas con discapacidad) se comprueban con documento.", "Pour entrer à Jericoacoara, on paie la Taxe de Tourisme Durable (TTS) : R$41,50 par personne, valable jusqu'à 10 jours. Vous pouvez la payer <a href=\"https://speedgov.com.br/satjij/servlet/com.satweb.gerataxaturs\" target=\"_blank\" rel=\"noopener\">en ligne sur le site de la mairie</a> ou sur place à Jijoca ou à l'entrée du village. Payer à l'avance évite la file les jours fériés et en haute saison. Les exonérations prévues par la mairie (comme les enfants jusqu'à 12 ans, les plus de 60 ans et les personnes handicapées) se justifient avec une pièce d'identité."));
   _set(fs[10], T("Que horas é o pôr do sol em Jeri?", "What time is sunset in Jeri?", "¿A qué hora es el atardecer en Jeri?", "À quelle heure est le coucher du soleil à Jeri ?"));
   _html(fa[10], T("Entre 17h30 e 18h, dependendo da época do ano. <a href=\"/passeios/por-do-sol/#horarios\">Veja a tabela mês a mês</a>.", "Between 5:30 and 6 pm, depending on the time of year. <a href=\"/en/tours/sunset/#horarios\">See the month-by-month table</a>.", "Entre las 17:30 y las 18:00, según la época del año. <a href=\"/es/paseos/atardecer/#horarios\">Mira la tabla mes a mes</a>.", "Entre 17h30 et 18h, selon la période. <a href=\"/fr/circuits/coucher-de-soleil/#horarios\">Voir le tableau mois par mois</a>."));
+  _set(fs[11], T('Quais formas de pagamento vocês aceitam?', 'Which payment methods do you accept?', '¿Qué formas de pago aceptan?', 'Quels moyens de paiement acceptez-vous ?'));
+  _html(fa[11], T('<strong>PIX</strong> e <strong>cartão de crédito brasileiro</strong>, pelo Mercado Pago, com confirmação na hora. Para <strong>cartão emitido fora do Brasil</strong>, escolha <strong>Cartão internacional</strong> na reserva: o pagamento é feito com segurança pelo Stripe, em reais (BRL), e o seu banco converte para a sua moeda. Se tiver qualquer problema, reservamos pelo WhatsApp.',
+    '<strong>PIX</strong> and <strong>Brazilian credit cards</strong> through Mercado Pago, confirmed instantly. For <strong>cards issued outside Brazil</strong>, choose <strong>International card</strong> when booking: payment is processed securely by Stripe in Brazilian reais (BRL), and your bank converts it to your currency. If anything goes wrong, we can book with you on WhatsApp.',
+    '<strong>PIX</strong> y <strong>tarjeta de crédito brasileña</strong> por Mercado Pago, con confirmación inmediata. Para <strong>tarjetas emitidas fuera de Brasil</strong>, elige <strong>Tarjeta internacional</strong> al reservar: el pago se procesa de forma segura con Stripe, en reales (BRL), y tu banco lo convierte a tu moneda. Si hay cualquier problema, reservamos por WhatsApp.',
+    "<strong>PIX</strong> et <strong>carte de crédit brésilienne</strong> via Mercado Pago, avec confirmation immédiate. Pour une <strong>carte émise hors du Brésil</strong>, choisissez <strong>Carte internationale</strong> lors de la réservation : le paiement est traité en toute sécurité par Stripe, en réais (BRL), et votre banque le convertit dans votre devise. En cas de souci, nous réservons avec vous sur WhatsApp."));
   // FOOTER
   _html(_q('footer p'), 'passeioemjeri.com.br<br>Jericoacoara, Ceará, Brasil<br><br>' + T('Todos os direitos reservados © ','All rights reserved © ','Todos los derechos reservados © ','Tous droits réservés © ') + new Date().getFullYear());
   // DETALHES overlay
@@ -2865,7 +2975,7 @@ function aplicarIdioma() {
   _all('#f-pessoas option').forEach(function (o) { o.textContent = o.value + ' ' + (o.value === '1' ? T('pessoa','person','persona','personne') : T('pessoas','people','personas','personnes')); });
   _set(_q('#modal .total-label'), T('Total a pagar','Total to pay','Total a pagar','Total à payer'));
   var bp = _all('#modal .btn-pagar');
-  if (bp[1]) bp[1].textContent = T('Cartão →','Card →','Tarjeta →','Carte →');
+  if (bp[1]) bp[1].textContent = T('Cartão →','🇧🇷 Card →','🇧🇷 Tarjeta →','🇧🇷 Carte →');
   _set(_q('#modal .cupom-row button'), T('Aplicar','Apply','Aplicar','Appliquer'));
   // PIX manual labels
   // PAGAMENTO — PIX + Cartão (bloco estático)
