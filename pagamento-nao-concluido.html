@@ -84,6 +84,21 @@
   .nota li { display: flex; gap: 0.6rem; font-size: 0.88rem; line-height: 1.5; color: rgba(253,240,220,0.78); }
   .nota li span:first-child { flex-shrink: 0; }
 
+  .intl {
+    margin-top: 1rem; padding: 1rem 1.2rem;
+    background: rgba(37,211,102,0.08);
+    border: 1px solid rgba(37,211,102,0.35);
+    border-radius: 14px;
+    text-align: left;
+  }
+  .intl strong { display: block; font-family: 'Syne', sans-serif; font-size: 0.95rem; margin-bottom: 0.35rem; }
+  .intl p { font-size: 0.88rem; line-height: 1.5; color: rgba(253,240,220,0.8); }
+  .intl .btn { margin-top: 0.8rem; }
+  .intl .btn + .btn { margin-top: 0.55rem; }
+  .btn-stripe { background: #635bff; color: #fff; width: 100%; }
+  .btn-stripe[aria-busy="true"] { opacity: 0.7; pointer-events: none; }
+  .intl small { display: block; margin-top: 0.6rem; font-size: 0.78rem; color: rgba(253,240,220,0.6); }
+
   .acoes { margin-top: 1.6rem; display: grid; gap: 0.7rem; }
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -149,6 +164,8 @@
       <ul id="nota-lista"></ul>
     </div>
 
+    <div class="intl" id="intl"></div>
+
     <div class="acoes" id="acoes"></div>
   </div>
 </main>
@@ -172,11 +189,34 @@
   var LANGS = ['pt', 'en', 'es', 'fr'];
   var LANG = 'pt';
 
+  /* nomes dos passeios, para a mensagem do WhatsApp (vai para o atendimento, em PT) */
+  var NOMES = {
+    1: 'Passeio Leste Compartilhado (Jardineira)', 2: 'Passeio Leste de Buggy', 3: 'Passeio Leste de Quadriciclo',
+    4: 'Passeio Oeste Compartilhado (Jardineira)', 5: 'Passeio Oeste de Buggy', 6: 'Passeio Oeste de Quadriciclo',
+    7: 'Passeio do Pôr do Sol (Buggy)', 8: 'Passeio do Pôr do Sol (Quadriciclo)', 9: 'Passeio Privativo Oeste (Jardineira)',
+    10: 'Passeio Privativo Leste (Jardineira)', 11: 'Passeio Extremo Leste (Buggy)', 15: 'Pôr do Sol de Canoa no Guriú',
+    16: 'Passe o dia no Alchymist Beach Club', 17: 'Passe o dia no Buraco Azul', 18: 'Passe o dia na Lagoa Azul',
+    21: 'Transfer saindo aeroporto de Fortaleza', 22: 'Transfer compartilhado de Fortaleza',
+    23: 'Transfer privativo saindo de Jericoacoara', 24: 'Transfer compartilhado saindo de Jericoacoara',
+    25: 'Passe o dia no Caraúba Beach', 26: 'Passe o dia na Casa B&B', 27: 'Passe o dia na Nova Esperança',
+    28: 'Passe o dia no Ponto Raiz', 29: 'Apoio para Downwind de Kitesurf'
+  };
+
+  /* o Mercado Pago às vezes devolve o texto "null" quando não chegou a criar o pagamento */
+  function limpo(v) {
+    v = String(v == null ? '' : v).trim();
+    return /^(null|undefined|none|nan)$/i.test(v) ? '' : v;
+  }
+
   var P = new URLSearchParams(location.search);
-  var paymentId = P.get('payment_id') || P.get('collection_id') || '';
-  var refURL = P.get('external_reference') || '';
-  var statusURL = (P.get('status') || P.get('collection_status') || '').toLowerCase();
-  var estadoParam = (P.get('estado') || '').toLowerCase();
+  var paymentId = limpo(P.get('payment_id')) || limpo(P.get('collection_id'));
+  var refURL = limpo(P.get('external_reference'));
+  var statusURL = limpo(P.get('status') || P.get('collection_status')).toLowerCase();
+  var estadoParam = limpo(P.get('estado')).toLowerCase();
+  var prefId = limpo(P.get('preference_id'));
+  var viaStripe = limpo(P.get('gateway')) === 'stripe';
+  var mRef = refURL.match(/(?:passeio|transfer)-(\d+)-/);
+  var nomePasseio = mRef ? (NOMES[mRef[1]] || '') : '';
 
   /* falha quando o Mercado Pago disser que falhou, ou quando a back_url for a de falha */
   var recusado = estadoParam === 'falha'
@@ -207,6 +247,14 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  /* referência do pedido (+ passeio) e, só se existir, o ID do Mercado Pago */
+  function rodape(l) {
+    if (nomePasseio) { l.push(''); l.push('🧭 ' + nomePasseio); }
+    if (refURL) { if (!nomePasseio) l.push(''); l.push('🔖 ' + refURL); }
+    if (paymentId) l.push('# ' + paymentId);
+    return 'https://wa.me/' + WPP + '?text=' + encodeURIComponent(l.join('\n'));
   }
 
   function pintar() {
@@ -265,24 +313,72 @@
     }
     document.getElementById('nota-lista').innerHTML = lh;
 
-    var l = [];
-    l.push(recusado
+    var wpp = rodape([recusado
       ? T('Olá! Meu pagamento não foi aprovado. Podem me ajudar?', 'Hi! My payment was not approved. Can you help?', '¡Hola! Mi pago no fue aprobado. ¿Pueden ayudarme?', "Bonjour ! Mon paiement n'a pas été approuvé. Pouvez-vous m'aider ?")
-      : T('Olá! Meu pagamento ficou em análise. Podem verificar?', 'Hi! My payment is under review. Can you check?', '¡Hola! Mi pago quedó en revisión. ¿Pueden verificar?', 'Bonjour ! Mon paiement est en vérification. Pouvez-vous vérifier ?'));
-    if (refURL) { l.push(''); l.push('🔖 ' + refURL); }
-    if (paymentId) l.push('# ' + paymentId);
-    var wpp = 'https://wa.me/' + WPP + '?text=' + encodeURIComponent(l.join('\n'));
+      : T('Olá! Meu pagamento ficou em análise. Podem verificar?', 'Hi! My payment is under review. Can you check?', '¡Hola! Mi pago quedó en revisión. ¿Pueden verificar?', 'Bonjour ! Mon paiement est en vérification. Pouvez-vous vérifier ?')]);
+
+    /* cartão internacional: o Mercado Pago Brasil recusa muitos cartões estrangeiros */
+    var wppIntl = rodape([T('Olá! Tenho cartão internacional e o pagamento não passou. Podemos reservar com outra forma de pagamento?',
+      "Hi! I have an international card and the payment didn't go through. Can we book with another payment method?",
+      '¡Hola! Tengo tarjeta internacional y el pago no pasó. ¿Podemos reservar con otra forma de pago?',
+      "Bonjour ! J'ai une carte internationale et le paiement n'est pas passé. Peut-on réserver avec un autre moyen de paiement ?")]);
+    document.getElementById('intl').innerHTML =
+      '<strong>🌍 ' + esc(T('Cartão internacional?', 'International card?', '¿Tarjeta internacional?', 'Carte internationale ?')) + '</strong>' +
+      '<p>' + esc(T('O Mercado Pago recusa muitos cartões estrangeiros. Pague com segurança pelo Stripe, em reais (BRL): o seu banco converte para a sua moeda.',
+        'Mercado Pago (Brazil) declines many foreign cards. Pay securely with Stripe in Brazilian reais (BRL): your bank converts it to your currency.',
+        'Mercado Pago (Brasil) rechaza muchas tarjetas extranjeras. Paga de forma segura con Stripe, en reales (BRL): tu banco lo convierte a tu moneda.',
+        "Mercado Pago (Brésil) refuse beaucoup de cartes étrangères. Payez en toute sécurité avec Stripe, en réais (BRL) : votre banque convertit dans votre devise.")) + '</p>' +
+      '<button type="button" class="btn btn-stripe" id="btn-stripe" onclick="tentarStripe()">💳 ' +
+      esc(viaStripe
+        ? T('Tentar de novo com cartão internacional', 'Try again with international card', 'Intentar de nuevo con tarjeta internacional', 'Réessayer avec une carte internationale')
+        : T('Tentar com cartão internacional', 'Try with international card', 'Intentar con tarjeta internacional', 'Essayer avec une carte internationale')) + '</button>' +
+      '<small id="stripe-msg"></small>';
 
     var a = '';
     if (recusado) {
       a += '<a class="btn btn-laranja" href="/">' + esc(T('Tentar de novo', 'Try again', 'Intentar de nuevo', 'Réessayer')) + '</a>';
-      a += '<a class="btn btn-wpp" href="' + wpp + '" target="_blank" rel="noopener">💬 ' + esc(T('Resolver pelo WhatsApp', 'Sort it out on WhatsApp', 'Resolver por WhatsApp', 'Régler sur WhatsApp')) + '</a>';
+      a += '<a class="btn btn-ghost" href="' + (LANG === 'pt' ? wpp : wppIntl) + '" target="_blank" rel="noopener">💬 ' + esc(T('Resolver pelo WhatsApp', 'Sort it out on WhatsApp', 'Resolver por WhatsApp', 'Régler sur WhatsApp')) + '</a>';
     } else {
       a += '<a class="btn btn-wpp" href="' + wpp + '" target="_blank" rel="noopener">💬 ' + esc(T('Falar no WhatsApp', 'Message us on WhatsApp', 'Escríbenos por WhatsApp', 'Nous écrire sur WhatsApp')) + '</a>';
       a += '<a class="btn btn-ghost" href="/">' + esc(T('Voltar ao site', 'Back to the site', 'Volver al sitio', 'Retour au site')) + '</a>';
     }
     document.getElementById('acoes').innerHTML = a;
   }
+
+  /* reabre o MESMO pedido no cartão internacional (Stripe) */
+  function pedidoGuardado() {
+    try {
+      var g = JSON.parse(localStorage.getItem('pedido_pendente') || 'null');
+      if (!g || !g.corpo || (Date.now() - (g.ts || 0)) > 3 * 24 * 3600 * 1000) return null;
+      if (mRef && String(g.corpo.id) !== String(mRef[1])) return null;   // é de outro pedido
+      return g.corpo;
+    } catch (e) { return null; }
+  }
+
+  window.tentarStripe = function () {
+    var btn = document.getElementById('btn-stripe');
+    var msg = document.getElementById('stripe-msg');
+    var corpo = pedidoGuardado();
+    if (corpo) corpo = Object.assign({}, corpo, { ref: refURL, lang: LANG });
+    else if (prefId) corpo = { preference_id: prefId, ref: refURL, lang: LANG };
+    else {
+      /* sem os dados do pedido: volta para a reserva do mesmo passeio */
+      location.href = mRef ? '/?reservar=' + mRef[1] + '&lang=' + LANG : '/';
+      return;
+    }
+    if (btn) btn.setAttribute('aria-busy', 'true');
+    if (msg) msg.textContent = T('Abrindo o pagamento seguro...', 'Opening secure payment...', 'Abriendo el pago seguro...', 'Ouverture du paiement sécurisé...');
+    fetch('/api/criar-checkout-stripe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.url) { location.href = d.url; return; }
+        throw new Error('sem url');
+      })
+      .catch(function () {
+        if (btn) btn.removeAttribute('aria-busy');
+        if (msg) msg.textContent = T('Não deu para abrir agora. Fale com a gente no WhatsApp.', 'Could not open it right now. Please message us on WhatsApp.', 'No se pudo abrir ahora. Escríbenos por WhatsApp.', "Impossible pour le moment. Écrivez-nous sur WhatsApp.");
+      });
+  };
 
   /* se o pagamento tiver sido aprovado no meio do caminho, manda para a página certa */
   if (paymentId) {

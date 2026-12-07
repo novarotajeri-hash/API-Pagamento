@@ -371,7 +371,9 @@
 
   /* ─── parâmetros que o Mercado Pago devolve ─── */
   var P = new URLSearchParams(location.search);
-  var paymentId = P.get('payment_id') || P.get('collection_id') || '';
+  /* o Mercado Pago às vezes devolve o texto "null" quando não chegou a criar o pagamento */
+  var paymentId = [P.get('payment_id'), P.get('collection_id'), P.get('session_id')].filter(function (v) { return v && !/^(null|undefined)$/i.test(v); })[0] || '';
+  var ehStripe = /^cs_/.test(paymentId);
   var statusURL = (P.get('status') || P.get('collection_status') || '').toLowerCase();
   var refURL = P.get('external_reference') || '';
 
@@ -400,10 +402,10 @@
       icone.className = 'girando';
       icone.textContent = '◔';
       titulo.textContent = T('Conferindo seu pagamento', 'Checking your payment', 'Verificando tu pago', 'Vérification de votre paiement');
-      sub.textContent = T('Só um instante — estamos confirmando com o Mercado Pago.',
-        'One moment — we are confirming with Mercado Pago.',
-        'Un momento — estamos confirmando con Mercado Pago.',
-        'Un instant — nous confirmons auprès de Mercado Pago.');
+      sub.textContent = T('Só um instante — estamos confirmando o seu pagamento.',
+        'One moment — we are confirming your payment.',
+        'Un momento — estamos confirmando tu pago.',
+        'Un instant — nous confirmons votre paiement.');
       resumo.classList.add('oculto');
       proximos.classList.add('oculto');
       acoes.innerHTML = '';
@@ -615,7 +617,7 @@
      Espera 15s (dá tempo do aviso automático do Mercado Pago chegar primeiro)
      e pede ao servidor para conferir/enviar o que faltar. Nunca duplica. */
   function garantirAviso() {
-    if (!paymentId) return;
+    if (!paymentId || ehStripe) return;  /* no Stripe o aviso vem do webhook */
     var chave = 'aviso_' + paymentId;
     try {
       if (sessionStorage.getItem(chave)) return;
@@ -644,7 +646,7 @@
       return;
     }
 
-    fetch('/api/status-pagamento?id=' + encodeURIComponent(paymentId))
+    fetch((ehStripe ? '/api/stripe-status?id=' : '/api/status-pagamento?id=') + encodeURIComponent(paymentId))
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.erro) throw new Error(d.erro);
@@ -652,7 +654,7 @@
         if (d.total != null) dados.total = d.total;
         if (d.external_reference) dados.codigo = d.external_reference;
         if (d.metadata) dados.meta = d.metadata;
-        if (!dados.codigo && paymentId) dados.codigo = 'MP-' + paymentId;
+        if (!dados.codigo && paymentId) dados.codigo = (ehStripe ? 'ST-' : 'MP-') + paymentId.slice(-10);
 
         pintar();
         if (estado === 'aprovado') { registrarConversao(); garantirAviso(); }
