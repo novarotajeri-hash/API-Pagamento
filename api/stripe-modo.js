@@ -8,5 +8,5 @@
 export default function handler(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=60');
   const chave = String(process.env.STRIPE_SECRET_KEY || '');
-  return res.status(200).json({ ativo: chave.startsWith('sk_live_') });
+  return res.status(200).json({ ativo: /^(sk|rk)_live_/.test(chave) });
 }
