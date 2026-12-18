@@ -55,7 +55,7 @@ export default async function handler(req, res) {
     }
 
     // Com a chave de TESTE, só abre para quem está testando (site aberto com ?stripe=teste)
-    if (!String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_live_') && b.teste !== true) {
+   if (!/^(sk|rk)_live_/.test(String(process.env.STRIPE_SECRET_KEY || '')) && b.teste !== true) {
       return res.status(403).json({ erro: 'Cartao internacional ainda em teste' });
     }
 
