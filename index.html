@@ -1579,10 +1579,6 @@
       <input type="text" id="f-nome" placeholder="João Silva" required />
     </div>
     <div class="form-group">
-      <label>CPF</label>
-      <input type="text" id="f-cpf" maxlength="20" placeholder="CPF ou passaporte" oninput="mascaraCPF(this)" required />
-    </div>
-    <div class="form-group">
       <label>E-mail</label>
       <input type="email" id="f-email" placeholder="voce@email.com" required />
     </div>
@@ -2770,20 +2766,12 @@ function reservarWhatsApp(a) {
 function confirmarPedido(tipo) {
   limparErrosForm();
   const nome = document.getElementById('f-nome').value.trim();
-  const cpf = document.getElementById('f-cpf').value.trim();
   const email = document.getElementById('f-email').value.trim();
   const data = document.getElementById('f-data').value;
   const PREENCHA = T('Preencha todos os campos antes de continuar.', 'Please fill in all fields before continuing.', 'Completa todos los campos antes de continuar.', 'Veuillez remplir tous les champs avant de continuer.');
-  const vazios = [['f-nome', nome, 'nome'], ['f-cpf', cpf, 'documento'], ['f-email', email, 'email'], ['f-telefone', document.getElementById('f-telefone').value.trim(), 'telefone'], ['f-data', data, 'data']];
+  const vazios = [['f-nome', nome, 'nome'], ['f-email', email, 'email'], ['f-telefone', document.getElementById('f-telefone').value.trim(), 'telefone'], ['f-data', data, 'data']];
   for (var _i = 0; _i < vazios.length; _i++) {
     if (!vazios[_i][1]) { erroCampo(vazios[_i][0], PREENCHA, vazios[_i][2]); return; }
-  }
-  var _doc = cpf, _dig = _doc.replace(/\D/g, ''), _temLetra = /[a-zA-Z]/.test(_doc);
-  if (!_temLetra && _dig.length === 11) {
-    if (!validarCPF(_doc)) { erroCampo('f-cpf', T('CPF inválido. Confira os números e tente novamente.','Invalid CPF. Please check the numbers.','CPF inválido. Verifica los números.','CPF invalide. Vérifiez les chiffres.'), 'documento'); return; }
-  } else if (_doc.replace(/[^A-Za-z0-9]/g, '').length < 5) {
-    erroCampo('f-cpf', T('Documento inválido. Informe seu CPF ou número do passaporte.','Invalid document. Enter your CPF or passport number.','Documento inválido. Indica tu CPF o número de pasaporte.','Document invalide. Indiquez votre CPF ou numéro de passeport.'), 'documento');
-    return;
   }
   if (!validarEmail(email)) {
     erroCampo('f-email', T('E-mail inválido. Verifique e tente novamente.', 'Invalid email. Please check it and try again.', 'Correo inválido. Revísalo e inténtalo de nuevo.', 'E-mail invalide. Vérifiez-le et réessayez.'), 'email');
@@ -2839,7 +2827,6 @@ function confirmarPedido(tipo) {
   const msg = encodeURIComponent(
     `Olá! Quero confirmar minha reserva:\n\n` +
     `👤 Nome: ${nome}\n` +
-    `🪪 CPF: ${cpf}\n` +
     `✉️ E-mail: ${email}\n` +
     `📞 WhatsApp: ${tel}\n` +
     `📍 Passeio: ${passeioAtual.nome}\n` +
@@ -3144,16 +3131,14 @@ function aplicarIdioma() {
   _set(_q('#modal > .modal > h2'), T('Reservar passeio','Book your tour','Reservar paseo','Réserver le circuit'));
   var ml = _all('#modal .form-group label');
   _set(ml[0], T('Seu nome completo','Your full name','Tu nombre completo','Votre nom complet'));
-  _set(ml[1], T('CPF / Passaporte','CPF / Passport','CPF / Pasaporte','CPF / Passeport'));
-  _set(ml[2], T('E-mail','Email','Correo electrónico','E-mail'));
-  _set(ml[3], T('WhatsApp (com DDD)','WhatsApp (with country code)','WhatsApp (con código)','WhatsApp (avec indicatif)'));
-  _set(ml[4], T('Data do passeio','Tour date','Fecha del paseo','Date du circuit'));
-  _set(ml[5], T('Sentido do transfer','Transfer direction','Sentido del traslado','Sens du transfert'));
-  _set(ml[6], T('Pousada / endereço em Jeri','Guesthouse / address in Jeri','Posada / dirección en Jeri','Hébergement / adresse à Jeri'));
-  _set(ml[7], T('Número de pessoas','Number of people','Número de personas','Nombre de personnes'));
-  _set(ml[8], T('Cupom de desconto (opcional)','Discount coupon (optional)','Cupón de descuento (opcional)','Code promo (optionnel)'));
+  _set(ml[1], T('E-mail','Email','Correo electrónico','E-mail'));
+  _set(ml[2], T('WhatsApp (com DDD)','WhatsApp (with country code)','WhatsApp (con código)','WhatsApp (avec indicatif)'));
+  _set(ml[3], T('Data do passeio','Tour date','Fecha del paseo','Date du circuit'));
+  _set(ml[4], T('Sentido do transfer','Transfer direction','Sentido del traslado','Sens du transfert'));
+  _set(ml[5], T('Pousada / endereço em Jeri','Guesthouse / address in Jeri','Posada / dirección en Jeri','Hébergement / adresse à Jeri'));
+  _set(ml[6], T('Número de pessoas','Number of people','Número de personas','Nombre de personnes'));
+  _set(ml[7], T('Cupom de desconto (opcional)','Discount coupon (optional)','Cupón de descuento (opcional)','Code promo (optionnel)'));
   _ph('#f-nome', T('João Silva','John Smith','Juan Pérez','Jean Dupont'));
-  _ph('#f-cpf', T('CPF ou passaporte','CPF or passport','CPF o pasaporte','CPF ou passeport'));
   _ph('#f-email', T('voce@email.com','you@email.com','tu@email.com','vous@email.com'));
   _ph('#f-cupom', T('Digite o código do parceiro','Enter the partner code','Escribe el código del socio','Saisissez le code partenaire'));
   _ph('#f-pousada', T('Nome da pousada ou endereço em Jeri','Guesthouse name or address in Jeri','Nombre de la posada o dirección en Jeri','Nom de l hébergement ou adresse à Jeri'));
