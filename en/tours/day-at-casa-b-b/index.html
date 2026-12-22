@@ -94,5 +94,12 @@
   });
 })();
 </script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+  if (!a || typeof gtag !== 'function') return;
+  try { gtag('event', 'whatsapp_click', { pagina: location.pathname, item_id: '26', item_name: "Day at Casa B&B", idioma: (document.documentElement.lang || '').slice(0, 2) }); } catch (x) {}
+});
+</script>
 </body>
 </html>

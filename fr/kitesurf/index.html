@@ -57,5 +57,12 @@
   <p>passeioemjeri.com.br · Jericoacoara, Ceará, Brasil<br>Nova Rota Jeri Ltda - ME · CNPJ 61.922.867/0001-99<br>Tous droits réservés © <span class="ano">2026</span></p>
 </footer>
 <script>try { document.querySelector('.ano').textContent = new Date().getFullYear(); } catch (e) {}</script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+  if (!a || typeof gtag !== 'function') return;
+  try { gtag('event', 'whatsapp_click', { pagina: location.pathname, item_id: '', item_name: '', idioma: (document.documentElement.lang || '').slice(0, 2) }); } catch (x) {}
+});
+</script>
 </body>
 </html>
