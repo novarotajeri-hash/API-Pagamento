@@ -12,7 +12,19 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-NQZZYRPVMF');
+  /* Compra já registrada neste navegador (recarregou a página ou voltou depois)?
+     Então não manda page_view de novo: evita contar a mesma conversão várias vezes. */
+  (function () {
+    var ja = false;
+    try {
+      var q = new URLSearchParams(location.search);
+      ['payment_id', 'collection_id', 'session_id', 'external_reference'].forEach(function (k) {
+        var v = q.get(k);
+        if (v && !/^(null|undefined)$/i.test(v) && localStorage.getItem('conv_' + v)) ja = true;
+      });
+    } catch (e) {}
+    gtag('config', 'G-NQZZYRPVMF', ja ? { send_page_view: false } : {});
+  })();
 </script>
 
 <!--
@@ -584,11 +596,14 @@
 
   /* ─── conversão: dispara UMA vez, só com aprovação confirmada pelo servidor ─── */
   function registrarConversao() {
-    var chave = 'conv_' + (paymentId || dados.codigo || '');
+    /* uma compra = uma conversão, mesmo recarregando ou abrindo de novo (guarda no navegador) */
+    var ids = [paymentId, dados.codigo, refURL].filter(Boolean);
     try {
-      if (sessionStorage.getItem(chave)) return;
-      sessionStorage.setItem(chave, '1');
-    } catch (e) { /* segue mesmo sem sessionStorage */ }
+      for (var i = 0; i < ids.length; i++) {
+        if (localStorage.getItem('conv_' + ids[i]) || sessionStorage.getItem('conv_' + ids[i])) return;
+      }
+      for (var j = 0; j < ids.length; j++) { localStorage.setItem('conv_' + ids[j], '1'); sessionStorage.setItem('conv_' + ids[j], '1'); }
+    } catch (e) { /* segue mesmo sem storage */ }
 
     var m = dados.meta || {};
     gtag('event', 'purchase', {
@@ -683,5 +698,12 @@
 })();
 </script>
 
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+  if (!a || typeof gtag !== 'function') return;
+  try { gtag('event', 'whatsapp_click', { pagina: location.pathname, item_id: '', item_name: '', idioma: (document.documentElement.lang || '').slice(0, 2) }); } catch (x) {}
+});
+</script>
 </body>
 </html>
