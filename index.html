@@ -2000,6 +2000,20 @@ function atualizarAvisoIntl() {
 
 // Guarda o pedido no navegador: se o pagamento não passar, a página
 // /pagamento-nao-concluido consegue reabrir o MESMO pedido no cartão internacional.
+// Id anônimo do Google Analytics (cookies _ga e _ga_NQZZYRPVMF). Vai junto com o pedido para o
+// servidor confirmar a compra no GA4 mesmo se o cliente não voltar ao site. Não é dado pessoal.
+function gaIds() {
+  var o = { ga_cid: '', ga_sid: '' };
+  try {
+    var c = document.cookie;
+    var m = c.match(/(?:^|;\s*)_ga=GA\d\.\d\.(\d+\.\d+)/);
+    if (m) o.ga_cid = m[1];
+    var s = c.match(/(?:^|;\s*)_ga_NQZZYRPVMF=GS\d\.\d\.s?(\d+)/);
+    if (s) o.ga_sid = s[1];
+  } catch (e) {}
+  return o;
+}
+
 function guardarPedido(corpo) {
   try { localStorage.setItem('pedido_pendente', JSON.stringify({ corpo: corpo, ts: Date.now() })); } catch (e) {}
 }
@@ -2013,6 +2027,7 @@ async function pagarStripe(corpo) {
   if (noteC) noteC.textContent = T('Abrindo o pagamento seguro (Stripe)...','Opening secure payment (Stripe)...','Abriendo el pago seguro (Stripe)...','Ouverture du paiement sécurisé (Stripe)...');
   corpo.lang = (typeof LANG === 'string') ? LANG : 'pt';
   if (STRIPE_TESTE) corpo.teste = true;
+  Object.assign(corpo, gaIds());
   guardarPedido(corpo);
   try {
     const r = await fetch(BACKEND_URL + '/api/criar-checkout-stripe', {
@@ -2587,7 +2602,7 @@ async function pagarCartaoMP(id, pessoas, nome, email, btn) {
     const _pou = document.getElementById('f-pousada');
     const direcao = (ehTransfer && _dir) ? _dir.value : '';
     const pousada = _pou ? _pou.value.trim() : '';
-    const corpoMP = { id, pessoas, cupom: cupomAplicado ? cupomAplicado.codigo : '', nome, email, data: dataReserva, telefone, direcao, pousada };
+    const corpoMP = Object.assign({ id, pessoas, cupom: cupomAplicado ? cupomAplicado.codigo : '', nome, email, data: dataReserva, telefone, direcao, pousada }, gaIds());
     guardarPedido(Object.assign({ lang: (typeof LANG === 'string') ? LANG : 'pt' }, corpoMP));
     const r = await fetch(BACKEND_URL + '/api/criar-pagamento', {
       method: 'POST',

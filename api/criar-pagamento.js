@@ -4,6 +4,7 @@
 
 // Preços, tarifa de Réveillon e cupons ficam em um só lugar: api/_precos.js
 import { PASSEIOS, PARCEIROS, precoUnitario } from './_precos.js';
+import { limparGa } from './_ga4.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,7 @@ export default async function handler(req, res) {
         parceiro: info ? info.parceiro : undefined,
         parceiro_email: info ? (info.email || undefined) : undefined,
         comissao: comissao || undefined, total: total,
+        ...limparGa(b.ga_cid, b.ga_sid),
       },
       notification_url: process.env.WEBHOOK_URL || undefined,
     };

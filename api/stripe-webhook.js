@@ -17,6 +17,7 @@
 // ============================================================
 import crypto from 'crypto';
 import { EQUIPE, enviarEmail, montarEmailCliente, montarEmailParceiro, montarEmailInterno } from './_emails.js';
+import { enviarCompraGA4 } from './_ga4.js';
 
 // O Stripe assina o corpo EXATO da requisição: precisamos dele cru, antes de virar JSON
 export const config = { api: { bodyParser: false } };
@@ -50,7 +51,7 @@ function assinaturaValida(corpo, cabecalho, segredo) {
   });
 }
 
-async function avisar({ aprovado, md, valor, pagamentoId, emailCliente, motivo }) {
+async function avisar({ aprovado, md, valor, pagamentoId, emailCliente, motivo, sessaoId }) {
   const nome = md.nome || 'Cliente';
   const produto = md.produto_nome || 'Sua reserva';
   const data = md.data || '';
@@ -76,6 +77,12 @@ async function avisar({ aprovado, md, valor, pagamentoId, emailCliente, motivo }
   console.log('Stripe: e-mail interno ->', stInterno, aprovado ? 'aprovado' : 'recusado', codigo);
 
   if (!aprovado) return;
+
+  // Compra no GA4 pelo servidor (mesmo transaction_id do /obrigado: o id da sessão cs_...)
+  await enviarCompraGA4({
+    cid: md.ga_cid, sid: md.ga_sid, transactionId: sessaoId || pagamentoId, valor,
+    itemId: md.produto_id, itemNome: produto, quantidade: md.pessoas, gateway: 'stripe',
+  });
 
   // 1) Confirmação ao CLIENTE
   if (email) {
@@ -122,6 +129,7 @@ export default async function handler(req, res) {
           valor: (obj.amount_total || 0) / 100,
           pagamentoId: obj.payment_intent || obj.id,
           emailCliente: (obj.customer_details && obj.customer_details.email) || obj.customer_email || '',
+          sessaoId: obj.id,
         });
       }
     } else if (ev.type === 'checkout.session.async_payment_failed') {

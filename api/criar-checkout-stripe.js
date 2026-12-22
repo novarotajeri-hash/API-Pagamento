@@ -12,6 +12,7 @@
 // ============================================================
 import { calcularPedido } from './_precos.js';
 import { stripe, metadadosTexto } from './_stripe.js';
+import { limparGa } from './_ga4.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -63,7 +64,7 @@ export default async function handler(req, res) {
     if (pd.erro) return res.status(400).json({ erro: pd.erro });
 
     const SITE = (process.env.SITE_URL || 'https://passeioemjeri.com.br').replace(/\/$/, '');
-    const md = metadadosTexto(Object.assign({}, pd.metadata, { referencia: pd.ref, idioma: lang }));
+    const md = metadadosTexto(Object.assign({}, pd.metadata, { referencia: pd.ref, idioma: lang }, limparGa(b.ga_cid, b.ga_sid)));
     const ref = encodeURIComponent(pd.ref);
 
     const sessao = await stripe('POST', '/checkout/sessions', {

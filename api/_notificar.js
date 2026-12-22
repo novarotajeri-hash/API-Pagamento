@@ -19,6 +19,8 @@
 //   - SUPORTE_WHATSAPP (opcional, só dígitos, ex.: 5588988526911)
 // ============================================================
 
+import { enviarCompraGA4 } from './_ga4.js';
+
 function brl(v) {
   const n = Number(v) || 0;
   return 'R$ ' + n.toLocaleString('pt-BR');
@@ -239,6 +241,14 @@ export async function processarPagamento(pagamentoId, { origem = 'webhook', soAp
 
   // 0) Aviso INTERNO (equipe)
   if (!(await jaEnviado(EQUIPE[0], token))) {
+    // primeira vez que esta venda é processada: confirma a compra no GA4 (uma vez só)
+    if (aprovado) {
+      const st = await enviarCompraGA4({
+        cid: md.ga_cid, sid: md.ga_sid, transactionId: pagamentoId, valor,
+        itemId: md.produto_id, itemNome: produto, quantidade: md.pessoas, gateway: 'mercadopago',
+      });
+      enviados.push('ga4:' + st);
+    }
     const st = await enviarEmail({
       toEmail: EQUIPE,
       subject: (aprovado
