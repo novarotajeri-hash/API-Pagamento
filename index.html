@@ -2484,30 +2484,6 @@ function validarEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function validarCPF(cpf) {
-  cpf = (cpf || '').replace(/\D/g, '');
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-  let soma = 0;
-  for (let i = 0; i < 9; i++) soma += parseInt(cpf[i]) * (10 - i);
-  let d1 = 11 - (soma % 11);
-  if (d1 >= 10) d1 = 0;
-  if (d1 !== parseInt(cpf[9])) return false;
-  soma = 0;
-  for (let i = 0; i < 10; i++) soma += parseInt(cpf[i]) * (11 - i);
-  let d2 = 11 - (soma % 11);
-  if (d2 >= 10) d2 = 0;
-  return d2 === parseInt(cpf[10]);
-}
-
-function mascaraCPF(el) {
-  if (/[a-zA-Z]/.test(el.value)) { el.value = el.value.toUpperCase().slice(0, 20); return; }
-  let v = el.value.replace(/\D/g, '').slice(0, 11);
-  v = v.replace(/(\d{3})(\d)/, '$1.$2')
-       .replace(/(\d{3})(\d)/, '$1.$2')
-       .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  el.value = v;
-}
-
 // ===== TELEFONE =====
 // Brasileiro: tira +55, 0 inicial e 55 quando o número tem 12-13 dígitos (55 também é DDD válido,
 // então com 10-11 dígitos não mexe). Estrangeiro: começa com + e o código do país (livre).
@@ -2588,66 +2564,6 @@ const BACKEND_URL = window.location.origin; // mesmo dominio do backend (Vercel 
 const MODO_TESTE = false; // troque para false quando usar o token de PRODUCAO no Vercel
 
 let pixPollTimer = null;
-
-async function pagarPixMP(id, pessoas, nome, email, cpf) {
-  const loading = document.getElementById('pix-auto-loading');
-  const conteudo = document.getElementById('pix-auto-conteudo');
-  const erro = document.getElementById('pix-auto-erro');
-  loading.style.display = 'block';
-  conteudo.style.display = 'none';
-  erro.style.display = 'none';
-  if (pixPollTimer) { clearInterval(pixPollTimer); pixPollTimer = null; }
-  try {
-    const dataReserva = document.getElementById('f-data').value;
-    const telefone = document.getElementById('f-telefone').value.trim();
-    const ehTransfer = !!(passeioAtual && passeioAtual.transfer);
-    const _dir = document.getElementById('f-direcao');
-    const _pou = document.getElementById('f-pousada');
-    const direcao = (ehTransfer && _dir) ? _dir.value : '';
-    const pousada = _pou ? _pou.value.trim() : '';
-    const r = await fetch(BACKEND_URL + '/api/criar-pix', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, pessoas, cupom: cupomAplicado ? cupomAplicado.codigo : '', nome, email, cpf, data: dataReserva, telefone, direcao, pousada })
-    });
-    const d = await r.json();
-    if (!r.ok || !d.copia_cola) throw new Error(d && d.erro ? d.erro : 'Falha ao gerar PIX');
-    document.getElementById('pix-qr').src = 'data:image/png;base64,' + d.qr_base64;
-    document.getElementById('pix-copiacola').value = d.copia_cola;
-    const st = document.getElementById('pix-status');
-    st.textContent = '\u23F3 Aguardando pagamento...';
-    st.style.color = 'rgba(253,240,220,0.6)';
-    loading.style.display = 'none';
-    conteudo.style.display = 'block';
-    if (d.payment_id) iniciarPollingPix(d.payment_id);
-  } catch (e) {
-    loading.style.display = 'none';
-    erro.style.display = 'block';
-  }
-}
-
-function iniciarPollingPix(paymentId) {
-  let tentativas = 0;
-  pixPollTimer = setInterval(async function () {
-    tentativas++;
-    if (tentativas > 120) { clearInterval(pixPollTimer); pixPollTimer = null; return; }
-    try {
-      const r = await fetch(BACKEND_URL + '/api/status-pagamento?id=' + encodeURIComponent(paymentId));
-      const d = await r.json();
-      const st = document.getElementById('pix-status');
-      if (!st) { clearInterval(pixPollTimer); pixPollTimer = null; return; }
-      if (d.status === 'approved') {
-        clearInterval(pixPollTimer); pixPollTimer = null;
-        st.textContent = '\u2705 Pagamento confirmado! Enviamos a confirmacao para o seu e-mail.';
-        st.style.color = '#25D366';
-      } else if (d.status === 'rejected' || d.status === 'cancelled') {
-        clearInterval(pixPollTimer); pixPollTimer = null;
-        st.textContent = '\u274C Pagamento nao concluido. Tente novamente.';
-        st.style.color = '#ff6b6b';
-      }
-    } catch (e) { /* ignora e tenta de novo */ }
-  }, 5000);
-}
 
 function copiarPix() {
   const ta = document.getElementById('pix-copiacola');
